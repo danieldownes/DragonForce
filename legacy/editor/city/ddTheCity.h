@@ -60,14 +60,14 @@ bool ddTheCity::CheckHit(ddPysBoundBox3 *boundToCheck)
 	// Check ground bounds
 	if( boundToCheck->IntersectBox(theBounds[3][ m_iBaseBound[3] ]) == true )
 	{
-		for(int n = 1; n < m_iTotBounds[iInSet] && bOut == false; n++)
+		for(int n = 1; n < m_iTotBounds[3]; n++)
 		{			
 			if( boundToCheck->IntersectBox(theBounds[3][n]) == true )
 				return true;		// collision with ground
 		}
 	}
 
-	// Check building bounds
+	// Check set bounds
 	for(int iSet = 0; iSet < 3 && iInSet == -1; iSet++)
 	{
 		bOut = boundToCheck->IntersectBox(theBounds[iSet][ m_iBaseBound[iSet] ]);
@@ -78,6 +78,12 @@ bool ddTheCity::CheckHit(ddPysBoundBox3 *boundToCheck)
 	bOut = false;
 	if(iInSet != -1)	// No need to check individual buldings of a set if
 	{					//  not in the boundary of a set
+
+		// This one bound needs to be checked no matter which set we are checking
+		if ( boundToCheck->IntersectBox(theBounds[0][15]) )		// The longest bridge (spans all sets)
+			return true;
+
+		// Check the bounds in this set
 		for(int n = 0; n < m_iTotBounds[iInSet] && bOut == false; n++)
 		{
 			if(n != m_iBaseBound[iInSet] )
