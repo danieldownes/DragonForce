@@ -92,12 +92,13 @@ bool ddPysBoundBox3::IntersectBox( ddPysBoundBox3 bb3Chk)
 
 void ddPysBoundBox3::Translate(float x, float y, float z)
 {
-	m_fBox[0][0] =+ x;
-	m_fBox[0][1] =+ x;
-	m_fBox[1][0] =+ y; 
-	m_fBox[1][1] =+ y;
-	m_fBox[2][0] =+ z; 
-	m_fBox[2][1] =+ z;
+// Note: this is a *POST-translation* !! you need to translate back to origon before adding another translation!!
+	m_fBox[0][0] += x;
+	m_fBox[0][1] += x;
+	m_fBox[1][0] += y; 
+	m_fBox[1][1] += y;
+	m_fBox[2][0] += z; 
+	m_fBox[2][1] += z;
 }
 
 void ddPysBoundBox3::m_Scale(float x, float y, float z)
