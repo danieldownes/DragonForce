@@ -222,7 +222,7 @@ HRESULT SetupD3D(HWND hWnd)
 	g_TheDragons[0].Spawn("curve1.dat","dragon\\");
 	g_TheDragons[1].Spawn("curve2.dat","dragon\\");
 	g_TheDragons[2].Spawn("curve3.dat","dragon\\");
-	g_TheDragons[3].Spawn("curve1.dat","dragon\\");
+	g_TheDragons[3].Spawn("curve4.dat","dragon\\");
 	g_TheDragons[4].Spawn("curve1.dat","dragon\\");
 	g_TheDragons[5].Spawn("curve1.dat","dragon\\");
 	//
@@ -789,28 +789,27 @@ void WINAPI ProcessKeyboardInput()
 			else
 			{
 
-				
-				
 				fread(&nLen, sizeof(int), 1, fp);				
 
 				theCurves.head();
 				for(n = 0; n < nLen;n++)
 				{
-					if(n!=0) theCurves.addTail();
-
-					//iAns = fread(&theCurves.curCurve->bezier.ContP,sizeof(theCurves.curCurve->bezier.ContP),1,fp);
+					theCurves.addTail();
+					
 					for(int cp = 0; cp < 4; cp++)
 						fread(&theCurves.curCurve->bezier.ContP[cp], sizeof(D3DXVECTOR3), 1, fp);
-
 					
-					//iAns = fread(&bTemp,sizeof(bTemp),1,fp);
-				//	ofile.read( (char*) &bTemp,sizeof(bTemp));
+				}	
+
+
+			//		iAns = fread(&bTemp,sizeof(bTemp),1,fp);
+			//		ofile.read( (char*) &bTemp,sizeof(bTemp));
 			//		fread(&nLen, sizeof(int), 1, fp);
 			//		theCurves.curCurve->isMain = bTemp;	
 					
-				}
-			
-/*
+				
+		/*
+
 				//ofile.read( (char*) &g_iTotEditBox,sizeof(int));
 				fread(&g_iTotEditBox, sizeof(int), 1, fp);
 				for(int iN = 0; iN < g_iTotEditBox; iN++)
@@ -819,9 +818,8 @@ void WINAPI ProcessKeyboardInput()
 							fread(&theBoxes[iN].m_fBox[iX][iY], sizeof(float), 1, fp);
 
 							//ofile.read( (char*) &theBoxes[iN].m_fBox[iX][iY],sizeof(float));
-
-							
 */
+
 
 				fclose(fp);
 				//ofile.close();
@@ -1130,7 +1128,7 @@ HRESULT SetupGeometry()
 
 	HRESULT hr2 = D3DXCreateSphere(g_pd3dDevice, 5.0f, 24, 24, &SphereMesh, NULL);
 
-	hr2 = ArrowMesh.LoadMesh(g_pd3dDevice, "d12.X", "");
+	hr2 = ArrowMesh.LoadMesh(g_pd3dDevice, "dragon.x", "dragon\\");
 	
 	hr2 = g_CityMesh.LoadMesh(g_pd3dDevice, "the_city.x", "city\\");
 	
@@ -1342,6 +1340,9 @@ void Render()
     if (SUCCEEDED(g_pd3dDevice -> BeginScene()))
 
     {
+
+	g_pd3dDevice -> SetRenderState(D3DRS_NORMALIZENORMALS, FALSE);
+
 
 		ZeroMemory(&Mtl, sizeof(D3DMATERIAL9));
 
