@@ -121,7 +121,9 @@ During a routine patrol of sector X-90-67-853 you receive a distress call from a
 
 After deciding upon a basic game idea we ventured into the world of 3Dstudio and of 3Dmodeling / texturing after all a game is nothing without atmosphere.
 
-There were really only 2 options on what to do about models for the game. 1 utilize free models that are available on the net or 2 create something of our own and in doing so highlight what we learnt from the 4 lessons on 3Dstudio prior to Christmas. For the space craft and city we chose to create our own meshes.
+There were really only 2 options on what to do about models for the game. 1 utilize free models that are available on the net or 2 create something of our own and in doing so highlight what we learnt from the 4 lessons on 3Dstudio prior to Christmas. For the space craft and the city we chose to create our own meshes.
+
+Screen shots of the spacecraft construction follow:
 
 #### Low Polly fighter and its creation
 
@@ -167,23 +169,21 @@ Spacecraft basic modelling is completed – topside front view
 
 ![Front view of the basic mesh](../images/front.png)
 
-Spacecraft smoothing and testing textures
-
-![Spacecraft texture test](../images/test-texture.png)
-
-Spacecraft modelling
+Spacecraft modelling – with smoothing
 
 ![Smoothed spacecraft](../images/smoothing.png)
 
-Final model
-
-![Finished prop model](../images/prop.png)
-
-Texturing
+Texture for Player’s Ship
 
 ![Texture for the player ship](../images/player-texture.png)
 
+Texture for Prop Ship
+
 ![Texture for the prop ship](../images/prop-texture.png)
+
+Final model (prop):
+
+![Finished prop model](../images/prop.png)
 
 #### Dragons (Draconians)
 
@@ -203,13 +203,43 @@ Actual dragon
 
 ![The dragon model](../images/dragon.jpg)
 
-#### Asteroid city
+It was identified that we would need a set of flight paths for the Dragons to follow,
 
-Like the space craft we created the city, which was basically a collection of primitives and mesh objects textured and grouped together.
+To create these curves and bounding boxes so that they would fit over the city mesh required an in-house developer tool.
 
-![Buildings on the asteroid](../images/city-detail.jpg)
+Here is a screen shot of the tool with a Bezier curve path loaded:
 
-![Asteroid city in 3D Studio Max](../images/asteroid.jpg)
+![Dragon flight path and control points in the editor](../images/flight-path.png)
+
+Notice that the highlighted/selected curve has four associated cross-hairs (shades of blue), these are the control points of the Bezier curve and describe how the curve should look. These can be moved by first a control, and then pressing the spacebar, this will move the selected control point to a point just in front of current view window. On moving a control point the editor will automatically update the control points in any associated curves (the curves either side of the selected curve in the linked path of curves) so to maintain the correct angle between them and the position of the end points.
+
+In the above screen shot observe that the dragons rotate and roll so to follow the curve. Rotating the dragon to so that it always aligned to the curve was just some simple trigonometry; get the point at which the dragon is (P) at and a point just in front of first (P + δ), and work out the angle between the two for the x (horizontal) and y (vertical) fields of rotation.
+
+Making the dragon tilt requires extra thought. Three points; P, (P + δ) and (P + 2δ) are required and then the angle that they make is to be found, this angle can then be used as a roll. The mathematical derivation of this is quoted (right).
+
+![Handwritten derivation of the banking angle](../images/banking.png)
+
+Asteroid City - Like the space craft we created the city using 3D Studio MAX; basically a collection of primitives and mesh objects textured and grouped together. Bounding boxes are also apart of the city so that collision of the player and the city can be detected.
+
+The bounding boxes were set up in four partitions (referred to as sets in the code and the ddTheCity Class Detail document) to aid processing speed. Within the city folder you will notice files named `*Bound.dat` (where `*` is the name of a specific bound partition). Below are screen shots of the editor with each bounding partition loaded:
+
+![Editor view of ryanBounds.dat](../images/ryan-bounds.png)
+
+ryanBounds.dat
+
+![Editor view of midBounds.dat](../images/mid-bounds.png)
+
+midBounds.dat
+
+![Editor view of flyThoughBounds.dat](../images/fly-through-bounds.png)
+
+flyThoughBounds.dat
+
+![Editor view of otherBounds.dat](../images/other-bounds.png)
+
+otherBounds.dat
+
+Notice that for each partition there is a bounding box that covers all the bounding boxes (referred to as ‘m_iBaseBound’ in ddTheCity Class Detail document).
 
 ### Playing the game
 
@@ -287,8 +317,6 @@ Created using material from lectures and advanced upon to provide us with simple
 #### Game conditions
 
 Game conditions are totally reliant on the Hit Box system we implemented. from that we were able to encapsulate a ship a dragon and a laser, then from this information work out when either the ships laser or the ship its self had made contact with the dragon. If contact was made, damage would be inflicted on the relevant party either a dragon or the ship.
-
-#### Dragon flight paths
 
 ### Actual game play guide
 
