@@ -1,15 +1,3 @@
-
-
-
-
-
-
-
-//#include <math.h>
-
-
-
-
 class ddCrv4pBezier3
 {
 
