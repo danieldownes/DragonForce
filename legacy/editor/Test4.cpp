@@ -156,7 +156,6 @@ ddPysBoundBox3 boundCam;
 // Requires a handle to the window in which the graphics will be drawn.
 
 HRESULT SetupD3D(HWND hWnd)
-
 {
 
     // Create the D3D object.
@@ -217,7 +216,17 @@ HRESULT SetupD3D(HWND hWnd)
 	boundCam.m_fBox[2][0] = -1.0f;
 	boundCam.m_fBox[2][1] = 1.0f;
 
+	////////////////
+	//
 	g_TheCity.Init(1.0f);
+	g_TheDragons[0].Spawn("curve1.dat","dragon\\");
+	g_TheDragons[1].Spawn("curve2.dat","dragon\\");
+	g_TheDragons[2].Spawn("curve3.dat","dragon\\");
+	g_TheDragons[3].Spawn("curve1.dat","dragon\\");
+	g_TheDragons[4].Spawn("curve1.dat","dragon\\");
+	g_TheDragons[5].Spawn("curve1.dat","dragon\\");
+	//
+	/////////////
 
 	TheCamera.fly(20.f);
 	TheCamera.walk(10.f);
@@ -230,7 +239,7 @@ HRESULT SetupD3D(HWND hWnd)
 
 	lineTest.Init();
 
-	
+	//
 
 
 
@@ -246,7 +255,6 @@ HRESULT SetupD3D(HWND hWnd)
 
 
 void WINAPI CleanUpDirectInput() 
-
 { 
 
     if (g_pDI) 
@@ -297,7 +305,6 @@ void WINAPI CleanUpDirectInput()
 
 
 bool WINAPI SetupDirectInput(HINSTANCE g_hinst, HWND g_hwndMain)
-
 { 
 
     HRESULT hr; 
@@ -498,7 +505,7 @@ void WINAPI ProcessKeyboardInput()
 	D3DXVECTOR3 pos2;
 	bool bTemp;
 	int n;
-	//int nLen;
+	int nLen;
 	int iAns;		
 	char* cFile = "curves.dat";
 
@@ -783,9 +790,8 @@ void WINAPI ProcessKeyboardInput()
 			{
 
 				
-				/*
-				//iAns = fread(&nLen,sizeof(nLen),1,fp);
-				ofile.read( (char*) &nLen, sizeof(nLen) );
+				
+				fread(&nLen, sizeof(int), 1, fp);				
 
 				theCurves.head();
 				for(n = 0; n < nLen;n++)
@@ -793,15 +799,18 @@ void WINAPI ProcessKeyboardInput()
 					if(n!=0) theCurves.addTail();
 
 					//iAns = fread(&theCurves.curCurve->bezier.ContP,sizeof(theCurves.curCurve->bezier.ContP),1,fp);
-					//for(iAns = 0; iAns < 4; iAns++)
-						ofile.read( (char*) &theCurves.curCurve->bezier.ContP,sizeof(theCurves.curCurve->bezier.ContP)) ;
+					for(int cp = 0; cp < 4; cp++)
+						fread(&theCurves.curCurve->bezier.ContP[cp], sizeof(D3DXVECTOR3), 1, fp);
 
+					
 					//iAns = fread(&bTemp,sizeof(bTemp),1,fp);
-					ofile.read( (char*) &bTemp,sizeof(bTemp));
-					theCurves.curCurve->isMain = bTemp;	
+				//	ofile.read( (char*) &bTemp,sizeof(bTemp));
+			//		fread(&nLen, sizeof(int), 1, fp);
+			//		theCurves.curCurve->isMain = bTemp;	
+					
 				}
-				*/
-
+			
+/*
 				//ofile.read( (char*) &g_iTotEditBox,sizeof(int));
 				fread(&g_iTotEditBox, sizeof(int), 1, fp);
 				for(int iN = 0; iN < g_iTotEditBox; iN++)
@@ -812,7 +821,7 @@ void WINAPI ProcessKeyboardInput()
 							//ofile.read( (char*) &theBoxes[iN].m_fBox[iX][iY],sizeof(float));
 
 							
-
+*/
 
 				fclose(fp);
 				//ofile.close();
@@ -844,28 +853,27 @@ void WINAPI ProcessKeyboardInput()
 			}
 			else
 			{
-				
-				/*
+								
 				nLen = theCurves.listLength;
-				iAns = fwrite(&nLen,sizeof(nLen),1,fp);
+				fwrite(&nLen,sizeof(int),1,fp);
 				for(n = 0; n < nLen; n++)
 				{
 					theCurves.selectN(n);
-					iAns = fwrite(&theCurves.curCurve->bezier.ContP,sizeof(theCurves.curCurve->bezier.ContP),1,fp);
-					iAns = fwrite(&theCurves.curCurve->isMain,sizeof(theCurves.curCurve->isMain),1,fp);
+					for(int cp = 0; cp < 4; cp++)
+						iAns = fwrite(&theCurves.curCurve->bezier.ContP[cp],sizeof(D3DXVECTOR3),1,fp);				
 				}
-				*/
-
-				iAns = fwrite(&g_iTotEditBox,sizeof(g_iTotEditBox),1,fp);
-				/*
 				
-				iAns = fwrite(&theBoxes,sizeof(theBoxes),MAX_BOUNDING_BOXES,fp);
-				*/
 
+				
+				/*
+				iAns = fwrite(&g_iTotEditBox,sizeof(g_iTotEditBox),1,fp);
+								
 				for(int iN = 0; iN < g_iTotEditBox; iN++)
 					for(int iX = 0; iX < 3; iX++)
 						for(int iY = 0; iY < 2; iY++)
 							iAns = fwrite(&theBoxes[iN].m_fBox[iX][iY],sizeof(float),1,fp); 
+
+				*/
 
 				fclose(fp);
 
@@ -1434,7 +1442,7 @@ void Render()
 
 
 			// Adjust dragon size
-			D3DXMatrixScaling( &ScaleMat,0.2f,0.2f,0.2f);
+			D3DXMatrixScaling( &ScaleMat,0.03f,0.03f,0.03f);
 			D3DXMatrixMultiply(&OutMat, &ScaleMat, &OutMat);
 
 			// Move forward to give better flying effect
@@ -1457,9 +1465,12 @@ void Render()
 		Mtl.Diffuse.b = 0.2f;
 
 	    g_pd3dDevice -> SetMaterial(&Mtl);
+		
+		int n;
 
-
-
+			for(n = 0; n < 5; n++) 
+				g_TheDragons[n].Render();
+			
 		D3DXMatrixTranslation(&TranslateMat, -7.0f, -10.0f, 10.0f);
 
 		g_pd3dDevice -> SetTransform(D3DTS_WORLD, &TranslateMat);
@@ -1468,6 +1479,10 @@ void Render()
 
 
 		g_CityMesh.Render(g_pd3dDevice);
+
+		for( n = 0; n < 5; n++)		
+			g_TheDragons[n].Update();
+		
 
 		// Text
 		char str[20];
@@ -1479,7 +1494,7 @@ void Render()
 		g_Arial_10_Bold_Font -> DrawText(14, 16, D3DCOLOR_ARGB(128, 0, 0, 0), _T("Bounding and Curve Editor by Daniel Downes"));
 		g_Arial_10_Bold_Font -> DrawText(10, 10, D3DCOLOR_ARGB(255, 255, 255, 255), _T("Bounding and Curve Editor by Daniel Downes"));
 
-		int n;
+		
 
 		switch(g_editorMode)
 		{
@@ -1587,6 +1602,7 @@ void Render()
 		boundCam.Translate(pos.x,pos.y,pos.z);
 		if( g_TheCity.CheckHit(&boundCam) == true ) 
 			g_Arial_10_Bold_Font -> DrawText(10, 70, D3DCOLOR_ARGB(255, 255, 255, 255), _T("Collision detected!"));
+		boundCam.Translate( -pos.x, -pos.y, -pos.z );
 
         // End the scene.
         g_pd3dDevice -> EndScene();
@@ -1722,6 +1738,20 @@ int WINAPI WinMain( HINSTANCE hInst, HINSTANCE, LPSTR, int)
 									g_iCurEditCurve = 0;
 							}
 						}
+						
+						
+						D3DXVECTOR3 pos;
+						TheCamera.getPosition(&pos);
+						//////////////
+						//
+						boundCam.Translate(pos.x,pos.y,pos.z);	//Player boundary
+						for(int n = 0; n < 5; n++)
+						{							
+							g_TheDragons[n].CheckIfDie(&boundCam);
+						}
+						boundCam.Translate(-pos.x,-pos.y,-pos.z);
+						//
+						//////////////
 
 						theCurves.selectN(g_iCurEditCurve);
 						v3temp = theCurves.curCurve->bezier.GetPoint(g_time);
