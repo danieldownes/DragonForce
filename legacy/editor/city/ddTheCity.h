@@ -80,7 +80,7 @@ bool ddTheCity::CheckHit(ddPysBoundBox3 *boundToCheck)
 	{					//  not in the boundary of a set
 
 		// This one bound needs to be checked no matter which set we are checking
-		if ( boundToCheck->IntersectBox(theBounds[0][15]) )		// The longest bridge (spans all sets)
+		if ( boundToCheck->IntersectBox(theBounds[0][14]) )		// The longest bridge (spans all sets)
 			return true;
 
 		// Check the bounds in this set
@@ -100,7 +100,7 @@ bool ddTheCity::CheckHit(ddPysBoundBox3 *boundToCheck)
 
 void ddTheCity::LoadBoundingBoxes(float fScale)
 {
-	char* cFile[4] = { "ryanBounds.dat","midBounds.dat", "flyThoughBounds.dat", "otherBounds.dat" };
+	char* cFile[4] = { "city\\ryanBounds.dat","city\\midBounds.dat", "city\\flyThoughBounds.dat", "city\\otherBounds.dat" };
 	FILE* fp;
 	
 	for(int iFile = 0; iFile < 4; iFile++)			
