@@ -11,7 +11,7 @@ The models and [level data](level-data.md) use right-handed coordinates, with Y 
 | Role | Model | Placement or rendering |
 | --- | --- | --- |
 | Island | [the_city.glb](../../assets/converted/models/city/the_city.glb) | Set the city root position to `[-7, -10, -10]`. Leave the world-space paths and collision boxes alone. |
-| Player | [sc20.glb](../../assets/converted/models/sc20.glb) | Nose points along +Z. Use the [0.04 combat scale](../../legacy/game/Meshes%20and%20Matrices.cpp#L2313-L2318) or 0.1 for the departure sequence. See the [flight controls proposal](flight-controls.md). |
+| Player | [sc20.glb](../../assets/converted/models/sc20.glb) | Nose points along +Z. Use the [0.04 combat scale](../../legacy/game/Meshes%20and%20Matrices.cpp#L2313-L2318) or 0.1 for the departure sequence. See the [flight guide](flight-controls.md). |
 | Patrol | [scPatrol.glb](../../assets/converted/models/scPatrol.glb) | Same forward direction as the player, with separate patrol markings. |
 | Dragon | [dragon.glb](../../assets/converted/models/dragon/dragon.glb) | The head faces +Z. Scale by 0.03 and offset by `[0, 0, -0.09]` relative to the path pivot. |
 | Station | [stationv4.glb](../../assets/converted/models/stationv4.glb) | Preserve the station pivot. The [departure scene](../../legacy/game/Meshes%20and%20Matrices.cpp#L810-L850) uses 2.5 scale. |

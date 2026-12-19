@@ -1,34 +1,42 @@
 # Flying with the island as the horizon
 
-**Proposal for the playable prototype.** Phase 3 provides the assets. These controls and tuning values still need playtesting.
+[Start the Three.js prototype](../../README.md#play-the-threejs-prototype) and select **Start flight**. Point the nose by moving the mouse. If the browser leaves the pointer visible, hold the left button and drag. Press **Enter** from the start screen for keyboard flight without capturing the mouse. On touchscreens, drag to steer and hold the on-screen thrust or brake button.
 
-Move the mouse to point the nose at a dragon. Stop moving the mouse and the ship holds that aim. The wings ease back to level after a turn, even while climbing or diving. The player can hover to line up a shot or fly through the city without managing roll.
+For a first pass, stay in a hover and press **P** to see the routes. Press **F** to turn towards the first dragon. Wait for its cyan marker to come into view, then hold **W** to close the distance. Tracking turns the ship and leaves thrust and obstacle avoidance to you.
 
-The [original controls](../../legacy/game/Meshes%20and%20Matrices.cpp#L2734-L2792) split pitch, yaw and roll across six keys. Roll direction depended on the camera view. The new scheme gives both views the same steering and keeps the [mission](../original/project-report.md#actual-game-play-guide) intact.
-
-## Proposed bindings
+## Controls
 
 | Action | Default | Behaviour |
 | --- | --- | --- |
-| Aim | Mouse or arrow keys | Right turns right. Up raises the nose. Releasing the arrows stops turning. |
-| Fly | Hold W | Accelerate along the nose to 55 world units/s. Release to ease to a hover. |
-| Brake | Hold S | Stop within 0.5 s from full speed. Braking takes priority over thrust and never engages reverse. |
-| Level | R | Ease pitch to zero over about 0.4 s, keeping heading. New pitch input cancels the assist. |
-| Fire | Left click or Space | Fire along the ship’s current forward axis. |
-| Change view | C | Toggle between chase view and cockpit. Preserve heading, aim and speed. |
-| Pause | Escape | Release the pointer and clear held inputs. Pause automatically when the window loses focus or pointer lock ends. |
+| Aim | Mouse or arrows | Right turns right. Up raises the nose. Stop steering to hold the new direction. |
+| Fly | Hold W | Reach 55 world units/s in one second. Release to coast to a hover. |
+| Boost | Shift + W | Accelerate up to 110 units/s. |
+| Brake | Hold S | Stop within half a second, even under boost. Braking takes priority over thrust. |
+| Level | R | Ease pitch back to zero over 0.4 seconds, keeping heading. Pitch input cancels the assist. |
+| Track | F | Cycle through the four dragons. Steer, level or take damage to release tracking. |
+| Routes | P | Toggle the four dashed paths and arrows showing travel direction. |
+| View | C | Switch between chase and first-person views while keeping direction and speed. |
+| Practice fire | Left click with mouse captured, or Space | Shoot along the nose. The sight accounts for the chase camera offset. Shots stop at scenery and leave the dragons unharmed. |
+| Reset | Home | Return to the island approach with 100% hull. Restart the dragons at the beginning of their paths. |
+| Sound | M | Toggle the engine, practice shots and impact sounds. Sound starts off. |
+| Controls | K | Pause to adjust sensitivity, invert vertical aim, change keys or turn off banking. |
+| Pause | Esc | Release the mouse and clear held controls. Losing focus or mouse capture also pauses flight. |
 
-Click **Fly** to capture the pointer. Ignore the activation click for weapons. Support keyboard-only play without capture, remappable keys, adjustable sensitivity, inverted vertical aim and a setting to disable visual banking.
+To reassign an action, select its key in **Controls** and press a letter, number, Home or Space. K and M stay reserved. Choosing an assigned key swaps the two actions. **Reset keys** restores the defaults. Settings last until the page reloads.
 
-## Keeping the island upright
+## Impacts and recovery
 
-- Use the island’s fixed **+Y** axis for up, including below the island and beyond its edges. Yaw around that axis, then pitch around the ship’s horizontal right axis. Clamp pitch to ±75° to keep the horizon stable. Keep the chosen pitch until the player changes it or presses R.
-- Apply relative mouse movement once at an initial 0.12° per input pixel. Use elapsed time for keyboard steering (90°/s), thrust and braking. Start with 1 s to reach full speed and 1 s to coast to rest. On either stop, set speed to exactly zero.
-- Derive movement, camera and firing direction from one unbanked pose with local forward **−Z**. Bank only the ship model into turns by up to 18°. Ease it back within 0.5 s. Keep the camera level and project the weapon’s first hit onto the HUD so the chase reticle accounts for the camera offset.
-- The [converted player mesh](../../assets/converted/models/sc20.glb) faces +Z. Apply a half-turn around Y and the [original 0.04 scale](../../legacy/game/Meshes%20and%20Matrices.cpp#L2313-L2318) once on the visual child. At [mission entry](../../legacy/game/Meshes%20and%20Matrices.cpp#L2951-L2959), face from `[0, 10, -1300]` toward the island along world +Z. Blend out of the arrival sequence before handing over control.
+The hull starts at **100%**. A straight hit at cruise speed costs **25 points**. Damage depends on how fast the ship is moving into the surface. A light scrape costs at least 5 points and a boosted impact costs at most 40. The red flash and hull readout show the loss. One second of protection prevents a single impact from draining the hull through repeated contact.
 
-## Playtest checks
+**Keep holding thrust after a collision.** The ship bounces off the surface and retains some speed along it. If that course would carry the ship into another obstacle within 110 units, it tests upward, level, downward and sideways exits and picks a clear course or the one with most room. The camera turns over a quarter of a second. If the hull reaches zero, select **Fly again** for a fresh approach.
 
-1. Circle the island, pass underneath and climb past a tower. The horizon stays upright. Levelling preserves the compass heading.
-2. Hover, aim at a dragon, change views and fire. The projected impact agrees with the shot in both views.
-3. Replay the same input at 30, 60 and 144 frames per second. Compare final heading and stopping distance. Pause mid-turn, then resume without a jump, stuck thrust or accidental shot.
+The [flight simulation](../../src/flight.ts) sweeps the original player collision box against all 136 usable [city solids](level-data.md#reading-the-collision-boxes). These boxes approximate the geometry, so the visible wingtips can overlap a surface and some sloping buildings can register a hit before the nose touches the mesh. Practice shots use the rendered city mesh.
+
+## What changed from the 2004 game
+
+- The [original controls](../../legacy/game/Meshes%20and%20Matrices.cpp#L2734-L2792) split pitch, yaw and roll across six keys. The camera now stays upright relative to the island’s +Y axis, even underneath it. The ship banks up to 18° and levels its wings after a turn. Pitch stays within ±75°. Mouse sensitivity starts at 0.12° per captured pixel. Arrow keys turn at 90°/s.
+- The [starting view](../../src/world.ts) is closer to the island at `[318, 176, 393]`. It skips the original departure and arrival sequences. The ship uses the original combat scale of 0.04. The star maps have a new planet and nebula backdrop.
+- The [dragons](../../src/dragons.ts) follow all 36 original cubic Bézier segments. Their timing assumes 60 original updates per second, advancing the segment parameter by 0.3 per second. The models are displayed at 1.6 times their original scale for visibility. Each uses the recovered wing animation with a staggered start and a softened loop transition. The route coordinates remain unchanged.
+- Phase 4 focuses on free flight. The original [combat mission](../original/project-report.md#actual-game-play-guide), fuel limit and dragon damage are outside this prototype.
+
+Run `pnpm test` to check [steering, collisions and camera behaviour](../../tests/flight.test.ts) and [dragon paths and animation](../../tests/dragons.test.ts).

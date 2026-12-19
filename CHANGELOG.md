@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · Three.js free flight
+
+Added a [playable island fly-through](README.md#play-the-threejs-prototype) with mouse steering, a level horizon and cockpit and chase views. The four animated dragons follow the recovered Bézier curves. Pilots can display the routes and track individual dragons. Scenery impacts damage the hull and send the ship towards clear space. See the [flight guide](docs/migration/flight-controls.md) for the controls and playtest notes.
+
 ## 19 December 2026 · Asset conversion
 
 Converted the game meshes, development variants and reference samples to [standalone GLBs](docs/migration/models.md). Exported the four dragon paths, city collisions and editor drafts to [JSON](docs/migration/level-data.md). Added conversion tools, regression tests and a [mouse flight proposal](docs/migration/flight-controls.md).

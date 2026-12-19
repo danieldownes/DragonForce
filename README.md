@@ -1,14 +1,33 @@
 # Dragon Force
 
-*Sheffield Hallam University · Games Programming · 2004 · Version 0.28*
+*Sheffield Hallam University · Games Programming · 2004 · Original version 0.28*
 
-A single spacecraft reaches an asteroid city under attack. The pilot must shoot or ram four dragons before fuel runs out, avoiding the towers and bridges along their flight paths.
+In the original game, a single spacecraft reaches an asteroid city under attack. The pilot must shoot or ram four dragons before fuel runs out, avoiding the towers and bridges along their flight paths.
+
+## Play the Three.js prototype
+
+Fly over the original island and follow four animated dragons through the city. Phase 4 is a free-flight playtest with hull damage, ricochets and practice shots. The dragons keep flying throughout. Combat, fuel and mission objectives are still to come.
+
+From this directory, using Node.js 24 and pnpm 11, run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the local URL printed by Vite in a WebGL 2 browser. Select **Start flight**, steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
+
+Press **P** to see all four routes, then **F** to follow a dragon with the camera and nose. Steer to disengage. **R** levels the ship, **Home** resets the flight and **Esc** pauses. Open **Controls** with **K** to adjust sensitivity and change keys. See the [flight guide](docs/migration/flight-controls.md) for the full controls and damage rules.
+
+`pnpm test` checks flight physics and dragon animation. `pnpm run build` type-checks the project and creates `dist/`. Use `pnpm preview` to try that build locally. The [Three.js source](src/) loads the converted models and data directly. All fonts and game assets are served locally.
+
+## Original game
 
 [Review the commits](docs/history/commits.md) · [Read the original report](docs/original/project-report.md) · [Explore the team credits](docs/history/team.md) · [Restore a snapshot](docs/history/reconstruction.md#restoring-a-directory-layout)
 
 ## Converted assets
 
-The [GLB model guide](docs/migration/models.md) shows the converted city, spacecraft and dragon and links to all ten game models. The [level data guide](docs/migration/level-data.md) covers flight paths, collision boxes and placement. The [flight controls proposal](docs/migration/flight-controls.md) describes mouse aiming and island-relative levelling for a future prototype.
+The [GLB model guide](docs/migration/models.md) shows the converted city, spacecraft and dragon and links to all ten game models. The [level data guide](docs/migration/level-data.md) covers flight paths, collision boxes and placement.
 
 ![Dragon Force title artwork from the project report](docs/images/title.png)
 
@@ -40,7 +59,7 @@ git show eabbb4da
 
 The first command follows source and documentation history. The second lists changes between the two editor milestones. The third shows a small physics fix that changed how the editor translates a bounding box.
 
-The `v0.28-legacy` tag marks the reconstructed archive. To inspect the original folder layout, [export the game or an editor snapshot](docs/history/reconstruction.md#restoring-a-directory-layout). The original C++ and assets are preserved without a modern build or web port.
+The `v0.28-legacy` tag marks the reconstructed archive. To inspect the original folder layout, [export the game or an editor snapshot](docs/history/reconstruction.md#restoring-a-directory-layout). The original C++ and assets are preserved separately from the Three.js prototype.
 
 ## Original documents
 
