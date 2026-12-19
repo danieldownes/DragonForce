@@ -1,4 +1,9 @@
 import './style.css'
+import './menu.css'
+import './screens.css'
+import { createIntro, flightFov } from './intro'
+import { duration, credits } from './sequence'
+import { createRecords, finishTime } from './records'
 import * as T from 'three'
 import { createWorld, type World } from './world'
 import { Mission, timeLeft, type Result } from './mission'
@@ -22,7 +27,20 @@ const sound = element('sound')
 const keys = new Set<string>()
 const flight = new Flight()
 let mission: Mission
-type Mode = 'loading' | 'ready' | 'flying' | 'paused' | Result
+type Mode = 'loading' | 'logo' | 'title' | 'intro' | 'flying' | 'paused' | Result
+const labels: Partial<Record<Mode, string>> = {
+  won: 'City saved',
+  empty: 'Out of fuel',
+  wreck: 'Hull breached',
+  paused: 'Mission paused',
+}
+const records = createRecords()
+const menu = element('menu')
+const creditsPanel = element<HTMLDialogElement>('credits')
+const leaderboard = element<HTMLDialogElement>('leaderboard')
+let intro: Awaited<ReturnType<typeof createIntro>>
+let cinematicTime = 0
+let introMouse = true
 let mode: Mode = 'loading'
 let cockpit = false
 let showPaths = false
@@ -57,27 +75,20 @@ function setMode(next: Mode) {
     audio.update(false, 0)
   }
   const ended = !!mission.result
-  status.textContent =
-    next === 'won'
-      ? 'City saved'
-      : next === 'empty'
-        ? 'Out of fuel'
-        : next === 'wreck'
-          ? 'Hull breached'
-          : next === 'paused'
-            ? 'Mission paused'
-            : ''
+  if (next === 'logo' || next === 'title') {
+    cinematicTime = 0
+    audio.title()
+  }
+  if (next === 'won')
+    records.record({ fuel: mission.fuel, hull: flight.hull, shots: mission.shots, rams: mission.rams })
+  status.textContent = labels[next] ?? ''
+  element('finish').textContent =
+    next === 'won' ? 'Mission time  ' + finishTime(mission.fuel) + '  ·  Hull ' + flight.hull + '%' : ''
   element('summary').textContent = ended
     ? mission.shots + ' shot down  ·  ' + mission.rams + ' rammed  ·  ' + timeLeft(mission.fuel) + ' left'
     : ''
-  element('mode').textContent =
-    next === 'won' ? 'Mission complete' : ended ? 'Mission failed' : 'Island defence'
   startButton.disabled = false
-  startButton.querySelector('span')!.textContent = ended
-    ? 'Play again'
-    : next === 'paused'
-      ? 'Resume'
-      : 'Start mission'
+  startButton.querySelector('span')!.textContent = ended ? 'Play again' : 'Resume'
   if (ended) {
     hint.style.opacity = '0'
     audio.finish(next === 'won')
@@ -94,23 +105,47 @@ function reset() {
   effects.clear()
 }
 
+function mainMenu(logo = false) {
+  intro.restore()
+  reset()
+  setMode(logo ? 'logo' : 'title')
+}
+
+function watch(mouse: boolean) {
+  introMouse = mouse
+  cinematicTime = 0
+  world.flock.setPaths(false)
+  setMode('intro')
+  intro.update(0)
+  audio.intro(0)
+}
+
 function pause() {
-  if (mode === 'flying') setMode('paused')
+  if (mode === 'flying') {
+    setMode('paused')
+    audio.clear()
+  }
 }
 
 async function start(mouse = true) {
   if (mode === 'loading' || controls.open) return
-  if (mission.result) reset()
+  const fresh = mode !== 'paused'
+  if (fresh) {
+    intro.restore()
+    reset()
+    world.flock.setPaths(showPaths)
+  }
   setMode('flying')
   canvas.focus({ preventScroll: true })
   element('drag-tip').hidden = !mouse
+  if (fresh) notify('Shoot or ram all four dragons before fuel runs out')
   if (mouse && !matchMedia('(pointer: coarse)').matches) {
     try {
       await canvas.requestPointerLock()
     } catch {
-      notify('Drag to steer · Esc to pause')
+      if (mode === 'flying') notify('Drag to steer · Esc to pause')
     }
-  } else if (!mouse) notify('Arrow keys to aim · Esc to pause')
+  } else if (!fresh && !mouse) notify('Arrow keys to aim · Esc to pause')
 }
 
 function toggleHelp() {
@@ -125,6 +160,11 @@ function toggleHelp() {
 
 function toggleSound() {
   audio.toggle()
+  if (audio.enabled) {
+    if (mode === 'title' || mode === 'logo') audio.title()
+    if (mode === 'intro') audio.intro(cinematicTime)
+    if (mission.result) audio.finish(mission.result === 'won')
+  }
   sound.setAttribute('aria-pressed', String(audio.enabled))
   sound.title = (audio.enabled ? 'Mute' : 'Enable sound') + ' (M)'
   sound.setAttribute('aria-label', sound.title)
@@ -167,6 +207,65 @@ function steer(dx: number, dy: number) {
   flight.steer(dx * sensitivity.valueAsNumber, dy * sensitivity.valueAsNumber * (invert.checked ? -1 : 1))
 }
 
+function registerMenu() {
+  const art = element('art')
+  art.onclick = () => {
+    const classic = document.body.toggleAttribute('data-classic')
+    art.querySelector('span')!.textContent = classic ? 'Modern art' : 'Classic art'
+    art.title = classic ? 'Switch to the new artwork' : 'Switch to the original 2004 artwork'
+    if (mode === 'logo') cinematicTime = 0
+  }
+  // Pointer clicks on the toolbar should leave Enter available to start a mission.
+  document.querySelector('nav')!.addEventListener('click', (event) => {
+    if (event.detail && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
+  })
+  for (const [name, role] of credits) {
+    const dt = document.createElement('dt')
+    const dd = document.createElement('dd')
+    dt.textContent = name
+    dd.textContent = role
+    element('team-list').append(dt, dd)
+  }
+  for (const id of ['direct', 'skip', 'quick-start']) {
+    const button = element<HTMLButtonElement>(id)
+    button.disabled = false
+    button.onclick = (e) => start(e.detail !== 0)
+  }
+  element<HTMLButtonElement>('next').disabled = false
+  element('next').onclick = () => setMode('title')
+  element('watch').onclick = (e) => watch(e.detail !== 0)
+  element('return-title').onclick = element('back-title').onclick = () => mainMenu()
+  element('options').onclick = toggleHelp
+  element('team').onclick = () => creditsPanel.showModal()
+  element('scores').onclick = () => {
+    records.draw()
+    leaderboard.showModal()
+  }
+}
+
+function menuKey(event: KeyboardEvent) {
+  if (mode !== 'title' && mode !== 'intro' && mode !== 'logo') return false
+  const { code } = event
+  if (code === 'Escape') {
+    event.preventDefault()
+    if (!event.repeat) mainMenu(mode === 'title')
+  } else if (mode === 'title' && (code === 'ArrowUp' || code === 'ArrowDown')) {
+    event.preventDefault()
+    const items = [...menu.querySelectorAll('button')]
+    const i = items.findIndex((item) => item === document.activeElement)
+    items[i === -1 ? 0 : (i + (code === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus()
+  } else if (code === 'Space' || code === 'Enter') {
+    if (code === 'Enter' && event.target instanceof HTMLButtonElement) return true
+    event.preventDefault()
+    if (!event.repeat) {
+      if (code === 'Space' || mode === 'intro') start(false)
+      else if (mode === 'logo') setMode('title')
+      else watch(false)
+    }
+  }
+  return true
+}
+
 function registerControls() {
   startButton.onclick = (e) => start(e.detail !== 0)
   element('help').onclick = toggleHelp
@@ -199,13 +298,15 @@ function registerControls() {
       if (mode !== 'flying') document.exitPointerLock()
     } else pause()
   }
-  document.onpointerlockerror = () => notify('Drag to steer · Esc to pause')
+  document.onpointerlockerror = () => {
+    if (mode === 'flying') notify('Drag to steer · Esc to pause')
+  }
   document.addEventListener('mousemove', (e) => {
     if (document.pointerLockElement === canvas) steer(e.movementX, e.movementY)
   })
   // Drag steering works on touchscreens and in browsers without pointer lock.
   canvas.onpointerdown = (e) => {
-    if (e.button !== 0 || mode === 'loading' || mission.result) return
+    if (e.button !== 0 || (mode !== 'flying' && mode !== 'paused')) return
     if (mode !== 'flying') {
       start()
       return
@@ -244,13 +345,18 @@ function registerControls() {
   }
   window.addEventListener('blur', pause)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pause()
+    last = performance.now()
+    if (document.hidden) {
+      pause()
+      audio.clear()
+    } else if (mode === 'title' || mode === 'logo') audio.title()
   })
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || mode === 'loading') return
+    if (leaderboard.open || creditsPanel.open) return
     if (controls.open && bindings.capture(e)) return
     const code = bindings.resolve(e.code)
-    if (code === 'KeyK' && !e.repeat) {
+    if (code === 'KeyK' && !e.repeat && mode !== 'intro' && mode !== 'logo') {
       toggleHelp()
       return
     }
@@ -259,7 +365,12 @@ function registerControls() {
       toggleSound()
       return
     }
+    if (menuKey(e)) return
     if (code === 'Escape') {
+      if (mission.result) {
+        mainMenu()
+        return
+      }
       pause()
       return
     }
@@ -340,40 +451,53 @@ async function boot() {
   mission = new Mission(flight, flock)
   hud = createHud(world, flight, mission)
   effects = createEffects(world)
+  intro = await createIntro(world)
   reset()
   registerControls()
+  registerMenu()
   function size() {
     redraw = true
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
     renderer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
-    camera.fov = camera.aspect < 1.2 ? Math.min(92, (56 * 1.2) / camera.aspect) : 56
+    camera.fov = flightFov(camera.aspect)
     camera.updateProjectionMatrix()
   }
   size()
   window.addEventListener('resize', size)
-  setMode('ready')
+  setMode('logo')
 
-  let finishedAt = 0
   renderer.setAnimationLoop((time) => {
-    const advance = mode === 'flying' || (mode === 'ready' && !controls.open)
-    const aftermath = mode === 'won' && !controls.open && time - finishedAt < 2500
-    // Reduce GPU use while waiting to launch or paused. Still draw promptly
-    // after a resize, and let the damage flash fade on the last hit.
-    if (!redraw && !damageFlash && mode !== 'flying' && time - last < (advance || aftermath ? 32 : 500))
-      return
-    redraw = false
-    const dt = Math.max(0, (time - last) / 1000)
+    if (document.hidden) return
+    let dt = Math.max(0, (time - last) / 1000)
     last = time
-    if (advance || aftermath) {
+    if (mode === 'logo') {
+      cinematicTime += Math.min(dt, 0.1)
+      if (cinematicTime >= 3.2 && !document.activeElement?.closest('#splash')) setMode('title')
+      return
+    }
+    if (mode === 'title' || mission.result) return
+    if (mode === 'intro') {
+      cinematicTime += Math.min(dt, 0.1)
+      if (cinematicTime >= duration) {
+        void start(introMouse)
+        dt = 0
+      } else {
+        intro.update(cinematicTime)
+        audio.intro(cinematicTime)
+        renderer.render(scene, camera)
+        return
+      }
+    }
+    if (!redraw && !damageFlash && mode !== 'flying') return
+    redraw = false
+    if (mode === 'flying') {
       elapsed += dt
-      if (mode === 'flying') {
-        updateMission(dt)
-        if (mission.result) finishedAt = time
-      } else flock.update(Math.min(dt, 0.1))
+      updateMission(dt)
+      if (mission.result) return
     }
     flight.pose(ship, camera, cockpit)
-    if (advance || aftermath) effects.update(dt, mission)
+    if (mode === 'flying') effects.update(dt, mission)
     if (!banking.checked) ship.rotation.z = 0
     sky.position.copy(camera.position)
     jets(flight.speed, elapsed)

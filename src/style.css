@@ -160,21 +160,6 @@ h1 {
   text-shadow: 0 2px 6px #000;
   font-size: 21px;
 }
-#brief {
-  display: none;
-  position: absolute;
-  text-align: center;
-  inset: max(80px, 11vh) 16px auto;
-  font-size: clamp(17px, 1.15vw, 22px);
-  text-shadow:
-    0 1px 5px #000,
-    0 1px 14px #061329;
-  pointer-events: none;
-  text-wrap: balance;
-}
-[data-mode='ready'] #brief {
-  display: block;
-}
 #status:empty,
 #summary:empty {
   display: none;
@@ -184,24 +169,6 @@ h1 {
   font-size: 20px;
   text-shadow: 0 1px 6px #000;
   white-space: pre;
-}
-:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #launch {
-  bottom: 50%;
-  transform: translate(-50%, 50%);
-  background: linear-gradient(90deg, transparent, #041126df 25%, #041126df 75%, transparent);
-  padding-block: 32px;
-  width: min(720px, 100%);
-}
-:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #status {
-  font: 900 clamp(23px, 3vw, 42px) var(--display);
-  text-transform: uppercase;
-  color: var(--amber);
-}
-[data-mode='won'] #launch #status {
-  color: var(--ice);
-}
-:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) .quick {
-  display: none;
 }
 #notice {
   position: absolute;
@@ -437,7 +404,7 @@ input[type='checkbox'] {
 }
 #touch,
 [data-mode='flying'] #launch,
-[data-mode='loading'] #fly,
+[data-mode='loading'] .launch-actions,
 [data-mode='loading'] .quick,
 [data-mode='loading'] .telemetry,
 [data-mode='loading'] #radar-label {
@@ -514,9 +481,6 @@ input[type='checkbox'] {
   #fuel-meter {
     margin: 4px 0;
   }
-  #brief {
-    top: 62px;
-  }
   .height,
   #radar-label,
   .height b {
@@ -534,7 +498,7 @@ input[type='checkbox'] {
   }
 }
 @media (max-width: 530px) {
-  :is([data-mode='paused'], [data-mode='ready']) :is(.telemetry, #radar-label) {
+  [data-mode='paused'] :is(.telemetry, #radar-label) {
     bottom: 142px;
   }
   #launch {

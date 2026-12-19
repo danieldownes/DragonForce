@@ -12,15 +12,108 @@
     <div class="shade"></div>
     <div id="impact"></div>
     <canvas id="instruments" aria-hidden="true"></canvas>
+    <section id="splash" aria-label="Dragon Software">
+      <img
+        loading="lazy"
+        class="original"
+        src="/assets/original/artwork/DragonSoftware.bmp"
+        alt="Dragon Software"
+      />
+      <strong id="studio">Dragon Software</strong>
+      <div class="splash-actions">
+        <button id="next" disabled>Continue <kbd>Enter</kbd></button>
+        <button id="direct" disabled>Skip intro <kbd>Space</kbd></button>
+      </div>
+    </section>
+    <main id="title-page">
+      <img
+        loading="lazy"
+        class="original"
+        src="/assets/original/artwork/TitlePage.bmp"
+        alt="Dragon Force, Sheffield Hallam University Games Programming 2004"
+      />
+      <div id="menu" role="group" aria-label="Main menu">
+        <h1 id="wordmark"><span>Dragon</span> <span>Force</span></h1>
+        <h2>Main menu</h2>
+        <button id="watch">
+          <svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor" /></svg>
+          Start mission <kbd>Enter</kbd>
+        </button>
+        <button id="quick-start">
+          <svg viewBox="0 0 24 24"><path d="m3 5 9 7-9 7zm9 0 9 7-9 7z" /></svg>
+          Skip intro <kbd>Space</kbd>
+        </button>
+        <button id="scores">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6M12 14v5m-4 1h8" />
+          </svg>
+          High scores
+        </button>
+        <button id="options">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 5h4m4 0h8M4 12h10m4 0h2M4 19h2m4 0h10" />
+            <circle cx="10" cy="5" r="2" />
+            <circle cx="16" cy="12" r="2" />
+            <circle cx="8" cy="19" r="2" />
+          </svg>
+          Controls
+        </button>
+        <button id="team">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="8" r="4" />
+            <path d="M3 20a7 7 0 0 1 14 0m0-15a4 4 0 0 1 0 7m1 3q3 1 3 5" />
+          </svg>
+          Credits
+        </button>
+      </div>
+      <footer>Sheffield Hallam University <i></i> Games Programming <i></i> 2004</footer>
+    </main>
+    <div id="cinema">
+      <div id="cockpit" hidden>
+        <img loading="lazy" class="original" src="/assets/original/artwork/c2.bmp" alt="" />
+        <img class="modern" src="/assets/screens/cockpit.png" alt="" />
+      </div>
+      <div id="flare"></div>
+      <div id="caption"><strong></strong><span></span></div>
+      <div id="intro-buttons">
+        <button id="back-title">Main menu</button>
+        <button id="skip">Skip intro <kbd>Space</kbd></button>
+      </div>
+      <div id="progress"></div>
+    </div>
+    <div id="outcome">
+      <img
+        loading="lazy"
+        class="original"
+        id="win-image"
+        src="/assets/original/artwork/win_game.bmp"
+        alt="Well done!"
+      />
+      <img
+        loading="lazy"
+        class="original"
+        id="loss-image"
+        src="/assets/original/artwork/lose_game.bmp"
+        alt="The Draconian hordes have won."
+      />
+    </div>
     <header>
       <div class="identity">
         <img src="/src/dragon.svg" width="60" height="60" alt="" />
         <div>
           <h1>Dragon Force</h1>
-          <div class="mode" id="mode">Island defence</div>
+          <div class="mode">Island defence</div>
         </div>
       </div>
       <nav aria-label="Flight options">
+        <button id="art" title="Switch to the original 2004 artwork">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="m3 18 5-4 4 3 5-6 4 4" />
+          </svg>
+          <span>Classic art</span>
+        </button>
         <button id="help" title="Flight controls (K)" aria-label="Flight controls">
           <svg viewBox="0 0 24 24">
             <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -44,14 +137,17 @@
       </nav>
     </header>
     <div id="notice" role="status"></div>
-    <div id="brief">Shoot or ram all four dragons before fuel runs out.</div>
     <div id="launch">
-      <div id="status" role="status">Loading island…</div>
+      <div id="status" role="status">Loading Dragon Force…</div>
+      <div id="finish"></div>
       <div id="summary"></div>
-      <button id="fly" disabled>
-        <svg viewBox="0 0 24 24"><path d="m4 19 8-15 8 15-8-4z" fill="currentColor" /></svg>
-        <span>Start mission</span>
-      </button>
+      <div class="launch-actions">
+        <button id="fly" disabled>
+          <svg viewBox="0 0 24 24"><path d="m4 19 8-15 8 15-8-4z" fill="currentColor" /></svg>
+          <span>Resume</span>
+        </button>
+        <button id="return-title">Main menu</button>
+      </div>
       <div class="quick">
         <span><kbd data-shortcut="KeyW">W</kbd> Thrust</span
         ><span><kbd data-shortcut="KeyS">S</kbd> Brake</span
@@ -86,7 +182,33 @@
       <button data-key="KeyF">Track</button><button data-key="KeyP">Paths</button
       ><button data-key="Space">Fire</button>
     </div>
-    <dialog id="controls">
+    <dialog id="leaderboard" aria-labelledby="ranking">
+      <h2 id="ranking">High scores</h2>
+      <p>The five fastest victories on this device. Hull strength breaks a tie.</p>
+      <p id="no-times">Save the city to record your first time.</p>
+      <table id="times" hidden>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Time</th>
+            <th>Hull</th>
+            <th>Shot</th>
+            <th>Rammed</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <form method="dialog"><button>Back to menu</button></form>
+    </dialog>
+    <dialog id="credits" aria-labelledby="credits-title">
+      <h2 id="credits-title">Dragon Force</h2>
+      <p>Sheffield Hallam University · Games Programming · 2004</p>
+      <p>All four students shared programming and story development.</p>
+      <dl id="team-list"></dl>
+      <p>Lecturers · Paul Parry and Pascale Vacher</p>
+      <form method="dialog"><button>Back to menu</button></form>
+    </dialog>
+    <dialog id="controls" aria-label="Flight controls">
       <div class="dialog-head">
         <h2>Flight controls</h2>
         <button id="close" title="Close" aria-label="Close controls">
@@ -94,8 +216,8 @@
         </button>
       </div>
       <p>
-        Shoot or ram all four dragons. Fire when the sight turns amber. Ramming is safe, but hitting scenery
-        damages the hull. Hovering still uses fuel. Steer to release tracking.
+        Shoot or ram all four dragons before fuel runs out. Fire when the sight turns amber. Ramming is safe,
+        but hitting scenery damages the hull. Hovering still uses fuel. Steer to release tracking.
       </p>
       <div class="bindings">
         <div>Steer <b>Mouse / Arrows</b></div>
@@ -115,7 +237,7 @@
         <div>Controls <b>K</b></div>
         <div>Pause <b>Esc</b></div>
         <div>Sound <b>M</b></div>
-        <div>Keyboard start <b>Enter</b></div>
+        <div>Skip intro <b>Space</b></div>
       </div>
       <div class="checks">
         <span id="input-note" role="status">Select a key to change it.</span

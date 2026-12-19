@@ -1,0 +1,444 @@
+/* Original Direct3D full-screen pages used vertically reversed texture coordinates. */
+.original {
+  display: block;
+  transform: scaleY(-1);
+  object-fit: contain;
+  pointer-events: none;
+}
+#splash,
+#title-page,
+#cinema,
+#outcome {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+body:not([data-mode='flying'], [data-mode='paused'])
+  :is(.telemetry, #instruments, #radar-label, .identity, #help, #notice, #impact),
+body:is([data-mode='logo'], [data-mode='title'], [data-mode='intro']) #launch,
+[data-mode='loading'] header {
+  display: none;
+}
+body:not([data-mode='flying'], [data-mode='paused']) header {
+  justify-content: flex-end;
+}
+header {
+  z-index: 2;
+}
+body:is([data-mode='loading'], [data-mode='logo'], [data-mode='title'], [data-mode='intro']) #view {
+  pointer-events: none;
+}
+body:is([data-mode='loading'], [data-mode='logo']) #splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: black;
+  gap: 3vh;
+}
+#splash img {
+  width: min(94vw, 104vh, 950px);
+  max-height: 72vh;
+}
+#splash > div,
+.launch-actions,
+#intro-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-mode='loading'] #splash > div {
+  display: none;
+}
+[data-mode='loading'] #launch {
+  bottom: 7vh;
+}
+#splash button,
+#intro-buttons button,
+#return-title {
+  padding-inline: 18px;
+  background: #030a18cc;
+}
+#splash button:hover,
+#intro-buttons button:hover,
+#return-title:hover {
+  color: var(--ice);
+  background: #163243;
+}
+#splash kbd,
+#skip kbd {
+  font-size: 13px;
+  line-height: 19px;
+}
+[data-mode='title'] #title-page {
+  --gold: #fff333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 90% 70%, #1228618a, transparent 53%),
+    linear-gradient(100deg, #00030c00, #02061970),
+    url('../assets/original/textures/SkyBox_Right.jpg') center / 620px repeat;
+  gap: clamp(24px, 4.3vw, 120px);
+  padding-right: var(--edge);
+}
+#title-page .original {
+  width: min(63vw, 133.33vh);
+  height: auto;
+  mask-image:
+    linear-gradient(to right, transparent, black 1%, black 96%, transparent),
+    linear-gradient(to bottom, transparent, black 1.75%, black 93%, transparent);
+  mask-composite: intersect;
+}
+#menu {
+  width: clamp(245px, 25vw, 420px);
+  display: grid;
+  gap: clamp(6px, 1.5vh, 16px);
+}
+#menu h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: clamp(4px, 1.3vh, 16px);
+  font-size: clamp(14px, 1.05vw, 19px);
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+}
+#menu h2::after {
+  content: '';
+  height: 2px;
+  flex: auto;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+#menu button {
+  justify-content: flex-start;
+  height: clamp(42px, 6.5vh, 76px);
+  padding: 0 clamp(14px, 1.4vw, 26px);
+  gap: clamp(10px, 1vw, 18px);
+  font: 600 clamp(13px, 1vw, 19px) var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  border-radius: 0;
+  border: 0;
+  border-left: 2px solid #97c7ed74;
+  background: linear-gradient(to right, #1b2c52a6, #0d193838);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+#menu button svg {
+  width: 1.38em;
+  height: 1.38em;
+  flex-shrink: 0;
+}
+#menu button:hover,
+#menu button:focus-visible {
+  color: var(--gold);
+  border-color: currentColor;
+  background: #263559d9;
+}
+#menu #watch {
+  height: clamp(50px, 7.5vh, 84px);
+  background: var(--gold);
+  border: 0;
+  color: #080f1e;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  font-weight: 900;
+}
+#menu #watch:is(:hover, :focus-visible) {
+  background: white;
+}
+#menu #quick-start {
+  color: var(--ice);
+  border-color: var(--ice);
+  margin-bottom: 1.3vh;
+}
+#menu kbd {
+  margin-left: auto;
+  font:
+    600 14px 'Barlow Condensed',
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  padding: 2px 6px;
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
+  opacity: 0.8;
+}
+#team-list dt {
+  color: var(--ice);
+  font-family: var(--display);
+  font-size: 16px;
+}
+#team-list dd {
+  margin: 5px 0 18px;
+}
+#times {
+  border-collapse: collapse;
+  width: 100%;
+}
+#times td,
+#times th {
+  padding: 8px 4px;
+  text-align: right;
+  border-bottom: 1px solid #284151;
+}
+#times th {
+  color: var(--ice);
+  font-weight: 600;
+}
+#times tr > :first-child {
+  text-align: left;
+}
+#times tbody tr:first-child {
+  color: var(--amber);
+}
+#no-times {
+  padding: 1.2rem 0;
+  text-align: center;
+  color: var(--ice);
+}
+dialog form button {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+[data-mode='intro'] #cinema {
+  display: block;
+  pointer-events: none;
+}
+#cockpit {
+  position: absolute;
+  inset: 0;
+}
+#cockpit img {
+  width: 100%;
+  height: 100%;
+}
+#cockpit .original {
+  object-fit: fill;
+  mix-blend-mode: screen;
+}
+/* Approximate the silhouette of the 2004 instrument panel behind the black-keyed glass. */
+[data-classic] #cockpit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: black;
+  clip-path: polygon(
+    0 100%,
+    0 95%,
+    22% 78%,
+    34% 71%,
+    43% 67%,
+    59% 67%,
+    68% 71%,
+    77% 76%,
+    100% 94%,
+    100% 100%
+  );
+}
+#flare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#fff 5%, #c4eaffdf 48%, #ffffff96);
+  opacity: 0;
+}
+#caption {
+  position: absolute;
+  inset: 16% 8% auto;
+  text-align: center;
+  color: #ffff63;
+  font:
+    600 clamp(15px, 1.35vw, 26px) 'Barlow Condensed',
+    sans-serif;
+  text-shadow:
+    0 2px 5px #000,
+    0 0 12px #000;
+  text-wrap: balance;
+}
+#caption strong {
+  display: block;
+  font: 900 clamp(18px, 2vw, 44px) var(--display);
+  color: #ffff24;
+  margin-bottom: 6px;
+}
+#intro-buttons {
+  position: absolute;
+  bottom: var(--edge);
+  right: var(--edge);
+  pointer-events: auto;
+}
+#intro-buttons #skip {
+  color: var(--ice);
+}
+#progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--ice);
+  transform-origin: left;
+}
+
+body:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #outcome {
+  display: flex;
+  background: black;
+  justify-content: center;
+  align-items: flex-start;
+}
+#outcome img {
+  width: 100%;
+  height: calc(100% - 178px);
+}
+body:not([data-mode='won']) #win-image,
+[data-mode='won'] #loss-image,
+body:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #launch .quick {
+  display: none;
+}
+body:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #launch {
+  gap: 10px;
+  bottom: clamp(20px, 4vh, 46px);
+}
+body:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #status {
+  font: 900 clamp(18px, 1.6vw, 30px) var(--display);
+  text-transform: uppercase;
+  color: #ff897d;
+}
+[data-mode='won'] #launch #status {
+  color: var(--ice);
+}
+.launch-actions #return-title {
+  height: 52px;
+}
+#finish:empty,
+[data-classic] #finish {
+  display: none;
+}
+#finish {
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ice);
+  white-space: pre;
+}
+#notice {
+  max-width: 92%;
+  white-space: normal;
+  text-wrap: balance;
+}
+[data-mode='paused'] #launch {
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  width: 100%;
+  padding: 24px;
+  background: linear-gradient(to right, transparent, #040d20e8 30% 70%, transparent);
+}
+[data-mode='paused'] #status {
+  font: 900 clamp(18px, 2vw, 34px) var(--display);
+  text-transform: uppercase;
+}
+
+@media (max-aspect-ratio: 6/5) {
+  [data-mode='title'] #title-page {
+    flex-direction: column;
+    padding: 0;
+    gap: 2vh;
+  }
+  #title-page .original {
+    width: min(100vw, 73vh);
+  }
+  #menu {
+    width: min(88vw, 550px);
+    gap: 7px;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #menu h2 {
+    grid-column: 1/-1;
+  }
+  #menu button {
+    grid-column: span 2;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 6px;
+    font-size: clamp(11px, 1.9vw, 15px);
+    height: clamp(36px, 5vh, 58px);
+  }
+  [data-classic] #menu #watch,
+  [data-classic] #menu #quick-start {
+    grid-column: span 3;
+    margin: 0;
+    height: clamp(44px, 6vh, 70px);
+  }
+  #menu kbd {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  #launch .launch-actions button {
+    padding-inline: 12px;
+    min-width: 0;
+    height: 42px;
+  }
+  #summary {
+    font-size: 16px;
+  }
+  [data-classic] #menu svg,
+  #splash kbd,
+  #skip kbd {
+    display: none;
+  }
+  #menu button {
+    font-size: 12px;
+  }
+  #intro-buttons button {
+    font-size: 16px;
+  }
+  #outcome img {
+    height: calc(100% - 138px);
+  }
+  #caption {
+    inset: 19% 6% auto;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 540px) {
+  #menu {
+    width: 30vw;
+    gap: 5px;
+    margin-top: 40px;
+  }
+  #menu button,
+  #menu #watch {
+    height: clamp(28px, 10vh, 48px);
+  }
+  #menu h2 {
+    margin: 0;
+  }
+}
+@media (max-width: 440px) {
+  #menu button {
+    font-size: 10px;
+  }
+  #caption {
+    inset: 18% 5% auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #title-page,
+  #splash,
+  #outcome {
+    animation: fade-in 0.45s ease-out;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

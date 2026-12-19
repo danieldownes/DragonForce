@@ -8,6 +8,7 @@ import flights from '../assets/converted/data/flight-paths.json' with { type: 'j
 import { createDragons } from '../src/dragons.ts'
 import { Flight, heading, pitch, spawn } from '../src/flight.ts'
 import { Mission } from '../src/mission.ts'
+import { arrival, duration } from '../src/sequence.ts'
 
 // Parse the shipped rig and clip in Node. Only image decoding needs a browser.
 const loader = new GLTFLoader().register(() => ({
@@ -39,6 +40,14 @@ test('a pilot can win from the island approach with a ram and three shots on the
   assert.equal(downed.size, 4)
   assert.equal(flock.remaining, 0)
   assert.ok(flight.hull > 0 && mission.fuel > 0)
+})
+
+test('the approach joins the same dragon positions as skipping the intro', () => {
+  const flock = createDragons(asset)
+  const poses = flock.dragons.map((d) => d.position.clone())
+  flock.update(arrival - duration)
+  for (let i = 0; i < (duration - arrival) * 60; i++) flock.update(1 / 60)
+  flock.dragons.forEach((dragon, i) => assert.ok(dragon.position.distanceTo(poses[i]) < 1e-6))
 })
 
 test('each dragon starts on its own path and advances at the legacy parameter rate', () => {
