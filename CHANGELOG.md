@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · Island defence mission
+
+Restored the [shoot-or-ram objective and fuel limit](docs/migration/flight-controls.md#mission-rules). Added the original cannon model, four recovered sound effects, falling dragons, a fuel gauge and a mission summary with separate shooting and ramming totals. The simulation runs at 60 updates per second. The playable countdown starts after the 75 fuel units spent on departure in the original game.
+
 ## 19 December 2026 · Three.js free flight
 
 Added a [playable island fly-through](README.md#play-the-threejs-prototype) with mouse steering, a level horizon and cockpit and chase views. The four animated dragons follow the recovered Bézier curves. Pilots can display the routes and track individual dragons. Scenery impacts damage the hull and send the ship towards clear space. See the [flight guide](docs/migration/flight-controls.md) for the controls and playtest notes.

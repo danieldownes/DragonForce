@@ -6,7 +6,7 @@ In the original game, a single spacecraft reaches an asteroid city under attack.
 
 ## Play the Three.js prototype
 
-Fly over the original island and follow four animated dragons through the city. Phase 4 is a free-flight playtest with hull damage, ricochets and practice shots. The dragons keep flying throughout. Combat, fuel and mission objectives are still to come.
+**Shoot or ram all four dragons before your fuel runs out.** Phase 5 brings the 2004 island defence mission to Three.js. Each dragon follows its original route until it takes a hit. The ship has 100% hull and 425 fuel at pilot handover, enough for about 2 minutes 22 seconds.
 
 From this directory, using Node.js 24 and pnpm 11, run
 
@@ -15,11 +15,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite in a WebGL 2 browser. Select **Start flight**, steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
+Open the local URL printed by Vite in a WebGL 2 browser. Select **Start mission**, steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
 
-Press **P** to see all four routes, then **F** to follow a dragon with the camera and nose. Steer to disengage. **R** levels the ship, **Home** resets the flight and **Esc** pauses. Open **Controls** with **K** to adjust sensitivity and change keys. See the [flight guide](docs/migration/flight-controls.md) for the full controls and damage rules.
+Press **F** to track a dragon and **P** to reveal the routes. Click or hold **Space** to fire. The sight turns amber when a shot looks likely to connect. You can also fly straight into a dragon without losing hull. Buildings and the ground still cause damage. **R** levels the ship, **Home** restarts the mission and **Esc** pauses. Open **Controls** with **K** to change keys and sensitivity.
 
-`pnpm test` checks flight physics and dragon animation. `pnpm run build` type-checks the project and creates `dist/`. Use `pnpm preview` to try that build locally. The [Three.js source](src/) loads the converted models and data directly. All fonts and game assets are served locally.
+The [flight guide](docs/migration/flight-controls.md) explains the weapon, ramming and fuel rules. `pnpm test` runs the simulation tests, including a complete mission using all four original routes. `pnpm run build` type-checks the project and creates `dist/`. Use `pnpm preview` to try that build locally. The [Three.js source](src/) loads the converted models and data directly. All fonts and game assets are served locally.
 
 ## Original game
 
