@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · Aurora Reach
+
+Added [Aurora Reach](docs/migration/flight-controls.md#aurora-reach), a second island with five districts along a 5,200-unit river valley. Ten dragons patrol the new skyline. Each level has a separate high score table. Both missions now use a [sampled engine loop](assets/audio/README.md) and follow the last dragon as it falls until its death cry ends.
+
 ## 19 December 2026 · Intro and menus
 
 Restored the [studio logo, title, launch, hyperspace and arrival](docs/migration/intro.md) with optional instant play. Added modern artwork alongside the 2004 originals, restored sound cues and credited the four students on screen. The menu includes controls, credits and a local table of the five fastest victories.

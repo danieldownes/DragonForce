@@ -6,7 +6,10 @@ In the original game, a single spacecraft reaches an asteroid city under attack.
 
 ## Play the Three.js prototype
 
-**Shoot or ram all four dragons before your fuel runs out.** Each dragon follows its original route until it takes a hit. The ship has 100% hull and 425 fuel at pilot handover, enough for about 2 minutes 22 seconds.
+**Shoot or ram every dragon before fuel runs out.** Both missions start with 100% hull and 425 fuel, enough for about 2 minutes 22 seconds.
+
+- **01 Island City** follows the four original dragon patrols from 2004.
+- **02 Aurora Reach** stretches 5,200 units along a river with five districts and ten dragons. Press **R** to level out, then hold **Shift + W** to boost east along the valley. See the [district guide](docs/migration/flight-controls.md#aurora-reach) for the bridges, rings and patrols.
 
 From this directory, using Node.js 24 and pnpm 11, run
 
@@ -15,15 +18,15 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite in a WebGL 2 browser. Select **Start mission** to watch Voyager launch, jump through hyperspace and arrive at the island. Choose **Skip intro** or press **Space** on the logo, menu or during the flight sequence to take control immediately. Both routes start with the same fuel and dragon positions.
+Open the local URL printed by Vite in a WebGL 2 browser. Choose a level in the main menu or append `?level=reach` to the URL to preselect Aurora Reach. Select **Start mission** to watch Voyager launch, jump through hyperspace and arrive at the island. Choose **Skip intro** or press **Space** on the logo, menu or during the flight sequence to take control immediately. Both routes start with the same fuel and dragon positions.
 
-Use **Classic art** to switch to the original 2004 screens. Sound starts on. Use **M** to mute or unmute. **High scores** lists your five fastest victories in this browser. See [the intro and menu guide](docs/migration/intro.md) for the original sequence, artwork and credits.
+Use **Classic art** to switch to the original 2004 screens. Sound starts on. Use **M** to mute or unmute. The [engine loop](assets/audio/README.md) changes pitch and volume with flight speed. **High scores** lists your five fastest victories on each level in this browser. See [the intro and menu guide](docs/migration/intro.md) for the original sequence, artwork and credits.
 
 Steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
 
 Press **F** to track a dragon and **P** to reveal the routes. Click or hold **Space** to fire. The sight turns amber when a shot looks likely to connect. You can also fly straight into a dragon without losing hull. Buildings and the ground still cause damage. **R** levels the ship, **Home** restarts the mission and **Esc** pauses. Open **Controls** with **K** to change keys and sensitivity.
 
-The [flight guide](docs/migration/flight-controls.md) explains the weapon, ramming and fuel rules. `pnpm test` runs the simulation tests, including a complete mission using all four original routes. `pnpm run build` type-checks the project and creates `dist/`. Use `pnpm preview` to try that build locally. The [Three.js source](src/) loads the converted models and data directly. All fonts and game assets are served locally.
+The [flight guide](docs/migration/flight-controls.md) explains the weapon, ramming and fuel rules. `pnpm test` runs the simulation tests, including a complete run on each level. `pnpm run build` type-checks the project and creates `dist/`. Use `pnpm preview` to try that build locally. The [Three.js source](src/) loads the converted models and data directly. All fonts and game assets are served locally.
 
 ## Original game
 

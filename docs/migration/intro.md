@@ -1,16 +1,16 @@
 # Intro and menus
 
-From the [Three.js prototype](../../README.md#play-the-threejs-prototype), choose **Start mission** to watch Voyager depart. **Skip intro** and **Space** go straight to the island from the logo, the menu or any point during the sequence. Watching and skipping both start the mission in chase view with full hull, 425 fuel and all four dragons at the start of their routes.
+From the [Three.js prototype](../../README.md#play-the-threejs-prototype), choose **Start mission** to watch Voyager depart. **Skip intro** and **Space** go straight to the island from the logo, the menu or any point during the sequence. Watching and skipping both start the mission in chase view with full hull, 425 fuel and all dragons at the start of their routes.
 
 | Screen | Controls |
 | --- | --- |
 | Dragon Software | The logo advances after 3.2 seconds. Select **Continue** or press Enter to advance immediately. |
-| Main menu | Select a button or move with ↑ and ↓ and confirm with Enter. Esc replays the studio logo. |
+| Main menu | Choose **Island City** or **Aurora Reach**. Tab to the level selector and use ← and → to switch. Use ↑ and ↓ to navigate the buttons and Enter to confirm. Esc replays the studio logo. |
 | Launch and arrival | Space or Enter skips to flight. Esc or **Main menu** returns to the title. |
 | Flight | Esc pauses. **Resume** continues the current mission. **Main menu** abandons it. See the [flight guide](flight-controls.md) for steering and combat. |
 | Results | **Play again** starts a fresh mission immediately. **Main menu** or Esc returns to the title. |
 
-**High scores** keeps the five fastest wins for this browser and site. Remaining hull breaks a tie. The table shows elapsed playing time, hull, shots that brought down dragons and rams. Intro time and pauses do not count. If the browser blocks local storage, results last until reload.
+**High scores** keeps the five fastest wins per level for this browser and site. Remaining hull breaks a tie. The table shows elapsed playing time, hull, shots that brought down dragons and rams. Intro time and pauses do not count. If the browser blocks local storage, results last until reload.
 
 ## Screen artwork
 
@@ -50,7 +50,7 @@ The [departure](../../src/departure.ts) and [hyperspace and arrival](../../src/i
 
 Sound starts on. If the browser blocks autoplay, the game requests playback on your first click, tap or key press. Press **M** or use the speaker button to mute or unmute. The title and intro use `starsng.wav`. The engine, navigation and jump cues use `engine_startup.wav`, `R2_2.wav` and `e1.wav`. Victory plays `win_game.wav` and defeat plays `lost_game.wav`. Leaving a sequence cancels its cues.
 
-If a dragon’s death cry is still playing when the mission ends, the result screen and its music wait until the cry finishes. The dragon keeps falling while the mission clock, fuel and score stay fixed. Muting skips the wait. The [audio tests](../../tests/audio.test.ts) cover playback, interruptions and the fallback sound.
+If a dragon’s death cry is still playing when the mission ends, the result screen and its music wait until the cry finishes. After the last hit, the [camera](../../src/fall-camera.ts) follows the dragon down, keeping the ship and instruments out of view. The camera checks the predicted fall for obstructions before choosing a side. The mission clock, fuel and score stay fixed. Muting skips the wait. The [audio tests](../../tests/audio.test.ts) cover playback, interruptions and the fallback sound.
 
 Three archived WAVs use ADPCM compression. Run `python tools/converters/convert_audio.py` to regenerate the [16-bit PCM copies](../../assets/converted/sounds/) with the Python standard library. Add `--check` to compare them byte for byte without writing. The [source recordings](../../assets/original/sounds/) remain unchanged.
 
