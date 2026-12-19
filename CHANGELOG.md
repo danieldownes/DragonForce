@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · [0.29.0](https://danieldownes.github.io/DragonForce/)
+
+The first browser release includes Island City, Aurora Reach, the rebuilt Voyager and Draconian models, and the new launch station. The ship now collides with the surfaces of the city and valley structures. Vesper flies a tighter, slower pattern so pilots can line up manual shots between dodges. The [Play button](README.md) launches the game on GitHub Pages.
+
 ## 19 December 2026 · Vesper and the mountain pass
 
 Aurora Reach now flies east automatically through a corridor of faceted peaks. Pan to dodge, lock the cannon independently and take down patrols for a better score. [Vesper](src/reach-boss.ts) dives in beyond Halo Citadel and fires increasingly frequent fireballs. Defeating the boss wins the mission even if a patrol got away. Lowered the engine volume on both levels.
@@ -18,7 +22,7 @@ Restored the [shoot-or-ram objective and fuel limit](docs/migration/flight-contr
 
 ## 19 December 2026 · Three.js free flight
 
-Added a [playable island fly-through](README.md#play-the-threejs-prototype) with mouse steering, a level horizon and cockpit and chase views. The four animated dragons follow the recovered Bézier curves. Pilots can display the routes and track individual dragons. Scenery impacts damage the hull and send the ship towards clear space. See the [flight guide](docs/migration/flight-controls.md) for the controls and playtest notes.
+Added a [playable island fly-through](README.md#play-in-your-browser) with mouse steering, a level horizon and cockpit and chase views. The four animated dragons follow the recovered Bézier curves. Pilots can display the routes and track individual dragons. Scenery impacts damage the hull and send the ship towards clear space. See the [flight guide](docs/migration/flight-controls.md) for the controls and playtest notes.
 
 ## 19 December 2026 · Asset conversion
 

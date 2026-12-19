@@ -1,11 +1,12 @@
 {
   "name": "dragon-force",
-  "version": "0.29.0-alpha.3",
+  "version": "0.29.0",
+  "packageManager": "pnpm@11.25.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node tools/release.mjs",
     "test": "tsx --test tests/*.test.ts",
     "preview": "vite preview --host 127.0.0.1"
   },

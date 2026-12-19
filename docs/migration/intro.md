@@ -1,6 +1,6 @@
 # Intro and menus
 
-From the [Three.js prototype](../../README.md#play-the-threejs-prototype), choose **Start mission** to watch Voyager depart. **Skip intro** and **Space** go straight to the island from the logo, the menu or any point during the sequence. Watching and skipping both start the mission in chase view with full hull, 425 fuel and all dragons at the start of their routes.
+From the [browser game](../../README.md#play-in-your-browser), choose **Start mission** to watch Voyager depart. **Skip intro** and **Space** go straight to the island from the logo, the menu or any point during the sequence. Watching and skipping both start the mission in chase view with full hull, 425 fuel and all dragons at the start of their routes.
 
 | Screen | Controls |
 | --- | --- |

@@ -1,24 +1,21 @@
 # Dragon Force
 
+[![Play Dragon Force](docs/images/play.svg)](https://danieldownes.github.io/DragonForce/)
+
+**[Start with Aurora Reach](https://danieldownes.github.io/DragonForce/?level=reach)** · [Flight controls](docs/migration/flight-controls.md) · [Release notes](CHANGELOG.md)
+
 *Sheffield Hallam University · Games Programming · 2004 · Original version 0.28*
 
 In the original game, a single spacecraft reaches an asteroid city under attack. The pilot must shoot or ram four dragons before fuel runs out, avoiding the towers and bridges along their flight paths.
 
-## Play the Three.js prototype
+## Play in your browser
 
 **Choose a mission and beat the fuel clock.** Both missions start with 100% hull and 425 fuel, enough for about 2 minutes 22 seconds.
 
 - **01 Island City** gives you free flight. Shoot or ram all four dragons on the original 2004 patrol routes.
 - **02 Aurora Reach** takes you on a single forward run through five districts. Pan with the mouse or arrow keys, press **F** to lock the cannon and hold **Space** to fire. Ten patrolling dragons count towards your score. Defeat **Vesper**, the [fireball-throwing boss](docs/migration/flight-controls.md#aurora-reach), to win.
 
-From this directory, using Node.js 24 and pnpm 11, run
-
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-Open the local URL printed by Vite in a WebGL 2 browser. Choose a level in the main menu or append `?level=reach` to the URL to preselect Aurora Reach. Select **Start mission** to watch Voyager launch, jump through hyperspace and arrive at the island. Choose **Skip intro** or press **Space** on the logo, menu or during the flight sequence to take control immediately. Both routes start with the same fuel and dragon positions.
+On the menu choose **Start mission** to watch Voyager launch or **Skip intro** to take control immediately. Press **Space** to skip at any point. Both routes start with the same fuel and dragon positions. Use a browser with WebGL 2 support.
 
 Use **Classic art** to switch to the original 2004 screens. Sound starts on. Use **M** to mute or unmute. The [engine loop](assets/audio/README.md) changes pitch and volume with flight speed. **High scores** keeps your five best victories per level in this browser. Aurora Reach ranks patrol kills first, then time and hull. See [the intro and menu guide](docs/migration/intro.md) for the original sequence, artwork and credits.
 
@@ -26,7 +23,18 @@ On **Island City**, steer with the mouse and hold **W** to fly. Drag to steer if
 
 Press **F** to track a dragon and **P** to reveal the routes. Click or hold **Space** to fire. The sight turns amber when a shot looks likely to connect. You can also fly straight into a dragon without losing hull. Buildings and the ground still cause damage. **R** levels the ship on Island City or recentres it on Aurora Reach, **Home** restarts the mission and **Esc** pauses. Open **Controls** with **K** to change keys and sensitivity.
 
-The [flight guide](docs/migration/flight-controls.md) explains the weapon, ramming and fuel rules. `pnpm test` runs the simulation tests, including a complete run on each level. `pnpm run build` type-checks the project and creates `dist/`. Use `pnpm preview` to try that build locally. The [Three.js source](src/) loads the converted models and data directly. All fonts and game assets are served locally.
+## Run locally
+
+Use Node.js 24 and pnpm 11. From the repository root, run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the URL printed by Vite. Append `?level=reach` to preselect Aurora Reach. The [flight guide](docs/migration/flight-controls.md) explains both missions.
+
+`pnpm test` runs the simulation tests, including a full run on each level. `pnpm run build` checks types and creates the static game in `dist/`. Use `pnpm preview` to test that build over HTTP. The [Pages workflow](.github/workflows/pages.yml) tests pushes to `main` and publishes only `dist/` after a successful build. All fonts and game assets are served locally.
 
 ## Original game
 

@@ -1,6 +1,6 @@
 # Flying with the island as the horizon
 
-[Start the Three.js prototype](../../README.md#play-the-threejs-prototype) and select **Start mission** to watch the [launch sequence](intro.md). Choose **Skip intro** to fly immediately. Point the nose by moving the mouse. If the browser leaves the pointer visible, hold the left button and drag. Press **Space** from the menu for keyboard flight without capturing the mouse. On touchscreens, drag to steer and hold the on-screen thrust or brake button.
+[Start the browser game](../../README.md#play-in-your-browser) and select **Start mission** to watch the [launch sequence](intro.md). Choose **Skip intro** to fly immediately. Point the nose by moving the mouse. If the browser leaves the pointer visible, hold the left button and drag. Press **Space** from the menu for keyboard flight without capturing the mouse. On touchscreens, drag to steer and hold the on-screen thrust or brake button.
 
 On **Island City**, stay in a hover and press **P** to see the routes. Press **F** to turn towards the first dragon. Wait for its cyan marker to come into view, then hold **W** to close the distance. Tracking turns the ship and leaves thrust and obstacle avoidance to you.
 

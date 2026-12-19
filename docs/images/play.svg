@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="54" viewBox="0 0 264 54" role="img" aria-labelledby="label">
+  <title id="label">Play Dragon Force</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffeb96"/><stop offset="1" stop-color="#ffb324"/>
+    </linearGradient>
+  </defs>
+  <path fill="#8c5012" d="M0 15 12 3h252v39l-12 12H0Z"/>
+  <path fill="url(#gold)" d="M0 12 12 0h252v39l-12 12H0Z"/>
+  <path fill="#0a172e" d="M20 14v23l19-11.5Z"/>
+  <path stroke="#a76919" stroke-opacity=".6" d="M52 13v25"/>
+  <text fill="#0a172e" x="66" y="32" font-family="Verdana,Arial,sans-serif" font-weight="bold" font-size="16" letter-spacing=".6" textLength="179" lengthAdjust="spacingAndGlyphs">PLAY DRAGON FORCE</text>
+</svg>

@@ -12,6 +12,7 @@ docs/migration/*.jpg binary
 tools/converters/requirements.txt text eol=lf
 tools/converters/*.svg text eol=lf
 docs/images/** binary
+docs/images/*.svg -binary text eol=lf diff
 *.md text eol=lf
 *.csv text eol=lf
 *.py text eol=lf
