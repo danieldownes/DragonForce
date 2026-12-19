@@ -160,7 +160,47 @@ h1 {
   text-shadow: 0 2px 6px #000;
   font-size: 21px;
 }
-#status:empty {
+#brief {
+  display: none;
+  position: absolute;
+  text-align: center;
+  inset: max(80px, 11vh) 16px auto;
+  font-size: clamp(17px, 1.15vw, 22px);
+  text-shadow:
+    0 1px 5px #000,
+    0 1px 14px #061329;
+  pointer-events: none;
+  text-wrap: balance;
+}
+[data-mode='ready'] #brief {
+  display: block;
+}
+#status:empty,
+#summary:empty {
+  display: none;
+}
+#summary {
+  color: var(--text);
+  font-size: 20px;
+  text-shadow: 0 1px 6px #000;
+  white-space: pre;
+}
+:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #launch {
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  background: linear-gradient(90deg, transparent, #041126df 25%, #041126df 75%, transparent);
+  padding-block: 32px;
+  width: min(720px, 100%);
+}
+:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) #status {
+  font: 900 clamp(23px, 3vw, 42px) var(--display);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+[data-mode='won'] #launch #status {
+  color: var(--ice);
+}
+:is([data-mode='won'], [data-mode='empty'], [data-mode='wreck']) .quick {
   display: none;
 }
 #notice {
@@ -225,6 +265,7 @@ h1 {
   }
 }
 kbd {
+  padding-inline: 4px;
   font: 600 15px 'Barlow Condensed';
   border-radius: 4px;
   border: 1px solid #9cb8ccaf;
@@ -262,6 +303,23 @@ kbd {
 }
 .unit {
   margin-bottom: 10px;
+}
+#fuel-meter {
+  height: 4px;
+  background: var(--amber);
+  margin: 7px 0 10px;
+}
+#clock {
+  float: right;
+  color: var(--amber);
+  letter-spacing: 0.04em;
+}
+#fuel-row.low,
+#fuel-row.low :is(b, span) {
+  color: #ff806c;
+}
+#fuel-row.low + #fuel-meter {
+  background: #ff806c;
 }
 #impact {
   pointer-events: none;
@@ -390,6 +448,12 @@ input[type='checkbox'] {
   white-space: normal;
   width: min(80vw, 500px);
 }
+@media (min-height: 561px) and (max-height: 800px) {
+  #launch {
+    bottom: 3.5vh;
+    gap: 11px;
+  }
+}
 @media (max-width: 760px), (max-height: 560px) {
   :root {
     --edge: 16px;
@@ -447,6 +511,12 @@ input[type='checkbox'] {
     height: 7px;
     margin: 4px 0;
   }
+  #fuel-meter {
+    margin: 4px 0;
+  }
+  #brief {
+    top: 62px;
+  }
   .height,
   #radar-label,
   .height b {
@@ -464,7 +534,7 @@ input[type='checkbox'] {
   }
 }
 @media (max-width: 530px) {
-  body:not([data-mode='flying']) :is(.telemetry, #radar-label) {
+  :is([data-mode='paused'], [data-mode='ready']) :is(.telemetry, #radar-label) {
     bottom: 142px;
   }
   #launch {

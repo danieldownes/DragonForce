@@ -6,11 +6,8 @@ import islandUrl from '../assets/converted/models/city/the_city.glb?url'
 import playerUrl from '../assets/converted/models/sc20.glb?url'
 import dragonUrl from '../assets/converted/models/dragon/dragon.glb?url'
 import skyUrl from '../assets/converted/models/skybox2.glb?url'
+import boltUrl from '../assets/converted/models/Spacecraft/Missile/cannon1.glb?url'
 import skyFragment from './sky.frag?raw'
-
-export const spawn = new T.Vector3(318, 176, 393)
-export const heading = Math.atan2(spawn.x, spawn.z)
-export const pitch = -0.26
 
 // Keep all six legacy star maps, adding a planet at infinity and finer stars.
 function skyMaterials(sky: T.Group) {
@@ -34,16 +31,16 @@ function skyMaterials(sky: T.Group) {
   sky.scale.setScalar(500)
 }
 
-function glowTexture() {
+export function glowTexture(white = false) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128
   const ctx = canvas.getContext('2d')!
   const glow = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
   glow.addColorStop(0, '#ffffff')
-  glow.addColorStop(0.1, '#ecffff')
-  glow.addColorStop(0.24, '#5ae8ffca')
-  glow.addColorStop(0.5, '#0980ff60')
-  glow.addColorStop(1, '#003cff00')
+  glow.addColorStop(0.1, white ? '#ffffff' : '#ecffff')
+  glow.addColorStop(0.24, white ? '#ffffffca' : '#5ae8ffca')
+  glow.addColorStop(0.5, white ? '#ffffff60' : '#0980ff60')
+  glow.addColorStop(1, white ? '#ffffff00' : '#003cff00')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, 128, 128)
   return new T.CanvasTexture(canvas)
@@ -99,8 +96,8 @@ export async function createWorld() {
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(56, 1, 0.2, 10000)
   const loader = new GLTFLoader()
-  const [island, player, dragon, sky] = await Promise.all(
-    [islandUrl, playerUrl, dragonUrl, skyUrl].map((url) => loader.loadAsync(url)),
+  const [island, player, dragon, sky, cannon] = await Promise.all(
+    [islandUrl, playerUrl, dragonUrl, skyUrl, boltUrl].map((url) => loader.loadAsync(url)),
   )
   const flock = createDragons(dragon)
   const ship = new T.Group()
@@ -119,8 +116,14 @@ export async function createWorld() {
   island.scene.updateMatrixWorld()
   skyMaterials(sky.scene)
   lights(scene)
-  scene.add(sky.scene, island.scene, ship, flock.group)
-  return { scene, camera, ship, flock, island: island.scene, jets, sky: sky.scene }
+  const bolt = cannon.scene
+  bolt.visible = false
+  bolt.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return
+    Object.assign(o.material, { transparent: true, blending: T.AdditiveBlending, depthWrite: false })
+  })
+  scene.add(sky.scene, island.scene, ship, flock.group, bolt)
+  return { scene, camera, ship, flock, island: island.scene, jets, sky: sky.scene, bolt }
 }
 
 export type World = Awaited<ReturnType<typeof createWorld>>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#050e1d" />
-    <title>Dragon Force · Free flight</title>
+    <title>Dragon Force · Island defence</title>
     <link rel="icon" type="image/svg+xml" href="/src/dragon.svg" />
   </head>
   <body data-mode="loading">
@@ -17,7 +17,7 @@
         <img src="/src/dragon.svg" width="60" height="60" alt="" />
         <div>
           <h1>Dragon Force</h1>
-          <div class="mode" id="mode">Free flight</div>
+          <div class="mode" id="mode">Island defence</div>
         </div>
       </div>
       <nav aria-label="Flight options">
@@ -44,15 +44,18 @@
       </nav>
     </header>
     <div id="notice" role="status"></div>
+    <div id="brief">Shoot or ram all four dragons before fuel runs out.</div>
     <div id="launch">
       <div id="status" role="status">Loading island…</div>
+      <div id="summary"></div>
       <button id="fly" disabled>
         <svg viewBox="0 0 24 24"><path d="m4 19 8-15 8 15-8-4z" fill="currentColor" /></svg>
-        <span>Start flight</span>
+        <span>Start mission</span>
       </button>
       <div class="quick">
         <span><kbd data-shortcut="KeyW">W</kbd> Thrust</span
         ><span><kbd data-shortcut="KeyS">S</kbd> Brake</span
+        ><span><kbd data-shortcut="Space">Space</kbd> Fire</span
         ><span
           ><svg viewBox="0 0 20 24">
             <rect x="3" y="2" width="14" height="20" rx="7" />
@@ -64,6 +67,7 @@
     </div>
     <div id="flight-tips" class="quick">
       <span id="drag-tip">Drag to steer</span>
+      <span><kbd data-shortcut="Space">Space</kbd> Fire</span>
       <span><kbd data-shortcut="KeyF">F</kbd> Track dragon</span>
       <span><kbd data-shortcut="KeyP">P</kbd> Paths</span>
       <span><kbd>Esc</kbd> Pause</span>
@@ -72,9 +76,11 @@
       <div class="unit"><span id="speed">0</span> u/s</div>
       <div class="height">Hull <b id="hull">100%</b></div>
       <div id="meter"></div>
+      <div class="height" id="fuel-row">Fuel <b id="fuel">425</b><span id="clock">2:22</span></div>
+      <div id="fuel-meter"></div>
       <div class="height">Altitude <b id="height">0</b> u</div>
     </div>
-    <div id="radar-label"><i></i>4 dragons</div>
+    <div id="radar-label"><i></i><span id="remaining">4 dragons</span></div>
     <div id="touch">
       <button data-key="KeyS">Brake</button><button data-key="KeyW">Thrust</button>
       <button data-key="KeyF">Track</button><button data-key="KeyP">Paths</button
@@ -88,8 +94,8 @@
         </button>
       </div>
       <p>
-        Release thrust to hover. Steer to stop tracking a dragon. Impacts cost hull strength and bounce the
-        ship clear.
+        Shoot or ram all four dragons. Fire when the sight turns amber. Ramming is safe, but hitting scenery
+        damages the hull. Hovering still uses fuel. Steer to release tracking.
       </p>
       <div class="bindings">
         <div>Steer <b>Mouse / Arrows</b></div>
@@ -102,7 +108,7 @@
         <div>Show paths <button data-shortcut="KeyP">P</button></div>
         <div>Camera <button data-shortcut="KeyC">C</button></div>
         <div>Level nose <button data-shortcut="KeyR">R</button></div>
-        <div>Return to start <button data-shortcut="Home">Home</button></div>
+        <div>Restart mission <button data-shortcut="Home">Home</button></div>
         <div>
           Fire <b>Click / <button data-shortcut="Space">Space</button></b>
         </div>

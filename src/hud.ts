@@ -1,5 +1,6 @@
 import { MathUtils, Vector3 } from 'three'
 import type { Flight } from './flight'
+import { startFuel, timeLeft, fuelRate, type Mission } from './mission'
 import type { World } from './world'
 
 const ice = '#81f6ff'
@@ -9,7 +10,7 @@ const point = new Vector3()
 const offset = new Vector3()
 const wrap = (a: number) => MathUtils.euclideanModulo(a + 180, 360) - 180
 
-export function createHud(world: World, flight: Flight) {
+export function createHud(world: World, flight: Flight, mission: Mission) {
   const { camera, flock } = world
   const canvas = document.querySelector<HTMLCanvasElement>('#instruments')!
   const ctx = canvas.getContext('2d')!
@@ -18,6 +19,10 @@ export function createHud(world: World, flight: Flight) {
   const altitude = document.querySelector<HTMLElement>('#height')!
   const hull = document.querySelector<HTMLElement>('#hull')!
   const meter = document.querySelector<HTMLElement>('#meter')!
+  const fuel = document.querySelector<HTMLElement>('#fuel')!
+  const clock = document.querySelector<HTMLElement>('#clock')!
+  const fuelMeter = document.querySelector<HTMLElement>('#fuel-meter')!
+  const remaining = document.querySelector<HTMLElement>('#remaining')!
   let w = 0,
     h = 0,
     radius = 0,
@@ -132,7 +137,9 @@ export function createHud(world: World, flight: Flight) {
       ctx.restore()
     }
     blip(world.island.position, true)
-    for (const dragon of flock.dragons) blip(dragon.position, false)
+    flock.dragons.forEach((dragon, i) => {
+      if (flock.isAlive(i)) blip(dragon.position, false)
+    })
     ctx.fillStyle = ice
     ctx.beginPath()
     ctx.moveTo(0, -8)
@@ -148,6 +155,7 @@ export function createHud(world: World, flight: Flight) {
     ctx.font = '600 15px "Barlow Condensed"'
     ctx.textAlign = 'center'
     flock.dragons.forEach((dragon, i) => {
+      if (!flock.isAlive(i)) return
       const locked = i === tracked
       point.copy(dragon.position).project(camera)
       if (Math.abs(point.x) > 0.97 || Math.abs(point.y) > 0.94 || point.z > 1 || point.z < -1) return
@@ -169,7 +177,7 @@ export function createHud(world: World, flight: Flight) {
     ctx.restore()
   }
 
-  function draw(tracked: number, flying: boolean, flash: number, impactPoint: Vector3) {
+  function draw(flying: boolean) {
     ctx.clearRect(0, 0, w, h)
     ctx.shadowColor = '#020916'
     ctx.shadowBlur = 5
@@ -178,24 +186,46 @@ export function createHud(world: World, flight: Flight) {
     ctx.save()
     ctx.lineWidth = 1.5
     if (flying) {
-      point.copy(impactPoint).project(camera)
+      const aligned = mission.sight(point)
+      point.project(camera)
       ctx.translate(((1 + point.x) * w) / 2, ((1 - point.y) * h) / 2)
-      circle(flash > 0 ? 16 : 12)
+      if (aligned) {
+        ctx.strokeStyle = gold
+        ctx.lineWidth = 2.5
+      }
+      const age = mission.bolt.age
+      circle(age && age < 6 ? 16 : 12)
       for (let i = 0; i < 4; i++) {
         segment(15, 0, 22, 0)
         ctx.rotate(Math.PI / 2)
       }
-      ctx.fillStyle = ice
-      circle(2, true)
+      ctx.fillStyle = aligned ? gold : ice
+      circle(aligned ? 4 : 2, true)
+      if (age) {
+        ctx.strokeStyle = ice
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.arc(0, 0, 26, -Math.PI / 2, -Math.PI / 2 + tau * mission.reloadProgress)
+        ctx.stroke()
+      }
     }
     ctx.restore()
-    markers(tracked)
+    markers(mission.tracking)
     compass()
     radar()
     const velocity = String(Math.round(flight.speed))
     const height = String(Math.round(flight.position.y))
     if (speed.textContent !== velocity) speed.textContent = velocity
     if (altitude.textContent !== height) altitude.textContent = height
+    const count = flock.remaining + (flock.remaining === 1 ? ' dragon' : ' dragons')
+    if (remaining.textContent !== count) remaining.textContent = count
+    const units = String(Math.ceil(mission.fuel))
+    if (fuel.textContent !== units || !fuelMeter.style.width) {
+      fuel.textContent = units
+      clock.textContent = timeLeft(mission.fuel)
+      fuelMeter.style.width = (100 * mission.fuel) / startFuel + '%'
+      fuel.parentElement!.classList.toggle('low', mission.fuel <= fuelRate * 30)
+    }
     const health = flight.hull
     if (meter.style.getPropertyValue('--hull') === health + '%') return
     hull.textContent = health + '%'

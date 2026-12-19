@@ -1,10 +1,13 @@
-import { Box3, MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three'
-import city from '../assets/converted/data/city-collisions.json' with { type: 'json' }
+import { MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three'
+import { flightContact, type Axis } from './collision'
 
 export const CHASE_DISTANCE = 23
 export const CHASE_HEIGHT = 5.5
 export const CRUISE_SPEED = 55
 export const BOOST_SPEED = 110
+export const spawn = new Vector3(318, 176, 393)
+export const heading = Math.atan2(spawn.x, spawn.z)
+export const pitch = -0.26
 
 const KEY_RATE = MathUtils.degToRad(90)
 const PIXEL_ANGLE = MathUtils.degToRad(0.12)
@@ -20,54 +23,6 @@ export interface FlightInput {
   horizontal: number
   vertical: number
   boost?: boolean
-}
-
-// Use the world-space solids directly. Some buildings extend past the original
-// partition bounds, and the mesh translation is already accounted for in the data.
-const solids = city.partitions.flatMap((partition) =>
-  partition.boxes
-    .filter((box) => box.role === 'solid')
-    .map((box) => new Box3(new Vector3().fromArray(box.min), new Vector3().fromArray(box.max))),
-)
-const playerSize = new Vector3().fromArray(city.legacy.actorHalfExtents.player)
-const playerObstacles = solids.map((box) => box.clone().expandByVector(playerSize))
-const cameraObstacles = solids.map((box) => box.clone().expandByScalar(0.5))
-
-const axes = ['x', 'y', 'z'] as const
-type Axis = (typeof axes)[number]
-
-// Sweep a segment against expanded boxes. Entry and exit are fractions of the
-// requested motion, so a thin bridge is still detected on a very long frame.
-function firstContact(start: Vector3, delta: Vector3, obstacles: Box3[]) {
-  let nearest = 1
-  let normalAxis: Axis | undefined
-  boxes: for (const box of obstacles) {
-    let enter = -Infinity
-    let exit = nearest
-    let face: Axis = 'x'
-    for (const axis of axes) {
-      const d = delta[axis]
-      const lo = box.min[axis] - start[axis]
-      const hi = box.max[axis] - start[axis]
-      if (Math.abs(d) < 1e-12) {
-        if (lo >= 0 || hi <= 0) continue boxes
-        continue
-      }
-      const near = (d > 0 ? lo : hi) / d
-      if (near > enter) {
-        enter = near
-        face = axis
-      }
-      exit = Math.min(exit, (d > 0 ? hi : lo) / d)
-      if (enter > exit) continue boxes
-    }
-    // A reset inside a solid must still let the pilot fly out.
-    if (enter >= 0) {
-      nearest = enter
-      normalAxis = face
-    }
-  }
-  return normalAxis ? { fraction: nearest, axis: normalAxis } : null
 }
 
 export class Flight {
@@ -174,7 +129,7 @@ export class Flight {
     this.direction.set(-Math.sin(yaw) * flat, Math.sin(pitch), -Math.cos(yaw) * flat)
     this.delta.copy(this.direction).multiplyScalar(distance)
 
-    const hit = firstContact(this.position, this.delta, playerObstacles)
+    const hit = flightContact(this.position, this.delta, 'player')
     if (!hit) {
       this.position.add(this.delta)
       return
@@ -215,7 +170,7 @@ export class Flight {
         const flat = Math.cos(pitch)
         this.delta.set(-Math.sin(yaw) * flat, Math.sin(pitch), -Math.cos(yaw) * flat)
         if (this.delta[axis] * sign < 0.01) continue
-        const obstacle = firstContact(this.position, this.delta.multiplyScalar(BOOST_SPEED), playerObstacles)
+        const obstacle = flightContact(this.position, this.delta.multiplyScalar(BOOST_SPEED), 'player')
         const clearance = obstacle?.fraction ?? 1
         if (clearance > best) {
           best = clearance
@@ -244,7 +199,7 @@ export class Flight {
     // Keep the same sight line in both views. Retract immediately before a
     // wall, then extend gradually once there is space behind the player.
     this.delta.set(0, CHASE_HEIGHT, CHASE_DISTANCE).applyQuaternion(camera.quaternion)
-    const hit = firstContact(this.position, this.delta, cameraObstacles)
+    const hit = flightContact(this.position, this.delta, 'camera')
     if (hit) this.chaseFraction = Math.min(this.chaseFraction, hit.fraction)
     camera.position.addScaledVector(this.delta, this.chaseFraction)
     ship.visible = this.chaseFraction * CHASE_DISTANCE > 8
