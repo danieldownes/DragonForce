@@ -10,7 +10,7 @@ From the [Three.js prototype](../../README.md#play-the-threejs-prototype), choos
 | Flight | Esc pauses. **Resume** continues the current mission. **Main menu** abandons it. See the [flight guide](flight-controls.md) for steering and combat. |
 | Results | **Play again** starts a fresh mission immediately. **Main menu** or Esc returns to the title. |
 
-**High scores** keeps the five fastest wins per level for this browser and site. Remaining hull breaks a tie. The table shows elapsed playing time, hull, shots that brought down dragons and rams. Intro time and pauses do not count. If the browser blocks local storage, results last until reload.
+**High scores** keeps the five best wins per level for this browser and site. Island City ranks by fastest time. Aurora Reach ranks victories over Vesper by patrol kills, then time. Remaining hull breaks a tie. The table shows elapsed playing time, hull, shots that brought down dragons and rams. Vesper counts as one takedown. Intro time and pauses do not count. If the browser blocks local storage, results last until reload.
 
 ## Screen artwork
 

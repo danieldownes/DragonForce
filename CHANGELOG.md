@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · Vesper and the mountain pass
+
+Aurora Reach now flies east automatically through a corridor of faceted peaks. Pan to dodge, lock the cannon independently and take down patrols for a better score. [Vesper](src/reach-boss.ts) dives in beyond Halo Citadel and fires increasingly frequent fireballs. Defeating the boss wins the mission even if a patrol got away. Lowered the engine volume on both levels.
+
 ## 19 December 2026 · Aurora Reach
 
 Added [Aurora Reach](docs/migration/flight-controls.md#aurora-reach), a second island with five districts along a 5,200-unit river valley. Ten dragons patrol the new skyline. Each level has a separate high score table. Both missions now use a [sampled engine loop](assets/audio/README.md) and follow the last dragon as it falls until its death cry ends.

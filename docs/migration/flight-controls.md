@@ -2,11 +2,15 @@
 
 [Start the Three.js prototype](../../README.md#play-the-threejs-prototype) and select **Start mission** to watch the [launch sequence](intro.md). Choose **Skip intro** to fly immediately. Point the nose by moving the mouse. If the browser leaves the pointer visible, hold the left button and drag. Press **Space** from the menu for keyboard flight without capturing the mouse. On touchscreens, drag to steer and hold the on-screen thrust or brake button.
 
-For a first pass, stay in a hover and press **P** to see the routes. Press **F** to turn towards the first dragon. Wait for its cyan marker to come into view, then hold **W** to close the distance. Tracking turns the ship and leaves thrust and obstacle avoidance to you.
+On **Island City**, stay in a hover and press **P** to see the routes. Press **F** to turn towards the first dragon. Wait for its cyan marker to come into view, then hold **W** to close the distance. Tracking turns the ship and leaves thrust and obstacle avoidance to you.
 
 ## Aurora Reach
 
-Choose **02 Aurora Reach** for a 5,200-unit island with two dragons in each district. You arrive at the west end, facing east. Press **R** and follow the river between the towers. The straight course at the starting altitude of 152 clears all three skybridges. Hold **Shift + W** to boost between districts, then **S** to brake before tracking the next pair.
+Choose **02 Aurora Reach** for a single eastbound flight along a 5,200-unit island. Two dragons patrol each district. Each one you shoot or ram improves your score. The ship keeps going if one gets away.
+
+The [flight controller](../../src/reach-flight.ts) starts at 86 units/s. Pan across the valley using the mouse, a drag or the arrow keys. **W** speeds up, **Shift + W** boosts and **S** slows down. **R** brings you back towards the middle of the valley. The central course clears all three bridges. A collision damages the ship and deflects it towards an open lane.
+
+Press **F** to lock the cannon onto a target ahead. Hold **Space** or the captured left mouse button to fire. You can pan while locked. Use **F** again for the next target or **R** to release the lock.
 
 | District | What to watch for |
 | --- | --- |
@@ -16,13 +20,15 @@ Choose **02 Aurora Reach** for a 5,200-unit island with two dragons in each dist
 | Glass Gardens | A low, winding pass follows the river. The higher dragon banks over the domes. |
 | Halo Citadel | A low patrol runs through the central opening. The other dives beyond the cliffs and returns through the north ring. |
 
-The radar shows nearby banks and district footprints. Small amber marks at the rim indicate distant dragons. The selected target turns cyan. Press **P** to see the [patrols](../../src/reach-paths.ts), which use matched Bézier tangents at every join. The [terrain](../../src/reach-terrain.ts) uses stepped collision boxes for the riverbed, slopes and cliffs. Rocks and vegetation are decorative. The [buildings](../../src/reach-city.ts) have separate collision boxes around the towers, bridges and rings.
+The radar shows nearby banks and district footprints. Small amber marks at the rim indicate distant dragons. The selected target turns cyan. Press **P** to see the [patrols](../../src/reach-paths.ts), which use matched Bézier tangents at every join. The [terrain](../../src/reach-terrain.ts) uses stepped collision boxes for the riverbed, slopes and cliffs. The jagged mountain ridges have their own collision boxes. Small rocks and vegetation are decorative. The [buildings](../../src/reach-city.ts) have separate collision boxes around the towers, bridges and rings.
 
-The [route checks](../../tests/reach.test.ts) sample each curve for clearance. A [full mission test](../../tests/reach-flight.test.ts) uses only steering, tracking, firing, boosting and braking to complete all five districts with the original fuel allowance.
+**Vesper** dives into view beyond Halo Citadel. The ship slows automatically. Lock the cannon with **F** and keep firing. When Vesper's mouth glows, get ready to move sideways or vertically. A fireball costs 25 hull. Vesper takes 15 hits and fires more frequently with six health segments remaining. Defeating the boss wins the mission. The leaderboard ranks wins by patrol kills, then time and hull.
+
+The [route checks](../../tests/reach.test.ts) sample each curve for clearance. The [flight tests](../../tests/reach-flight.test.ts) include a full run that intentionally misses every patrol and beats Vesper within the original fuel limit.
 
 ## Mission rules
 
-**Shoot or ram all four dragons on Island City or all ten on Aurora Reach.** A single hit takes a dragon down. The count changes immediately, its marker and route disappear, and its body tumbles until it hits the city or falls away into space. You win on the final hit if you still have hull and fuel. Choose **Play again** after a win or loss to start a fresh mission.
+**Clear the four dragons on Island City or defeat Vesper on Aurora Reach.** A single hit takes a regular dragon down. The count changes immediately, its marker and route disappear, and its body tumbles until it hits the city or falls away into space. You win on the final hit if you still have hull and fuel. Choose **Play again** after a win or loss to start a fresh mission.
 
 **Fuel lasts about 2 minutes 22 seconds.** The original [fuel gauge](../../legacy/game/Meshes%20and%20Matrices.cpp#L2375) subtracts the game clock from 500. The [arrival sequence](../../legacy/game/Meshes%20and%20Matrices.cpp#L2965-L2977) unlocks the controls at 75. Watching or skipping the sequence leaves you with **425**. The original [clock](../../legacy/game/Meshes%20and%20Matrices.cpp#L3151) advances by 0.05 per rendered frame. The port assumes 60 updates per second, so 8,500 playable ticks consume 3 fuel units per second regardless of display refresh rate. Hovering, boosting and firing all burn fuel at the same rate. The start screen and pause menu use none. A warning appears with 30 seconds left.
 
@@ -31,6 +37,8 @@ The [route checks](../../tests/reach.test.ts) sample each curve for clearance. A
 **Ram a dragon.** Aim at its body and keep thrusting. Contact costs no hull, even when boosting. Dodge the buildings behind it. The original [ram check](../../legacy/game/Meshes%20and%20Matrices.cpp#L2121-L2126) passed the player box without translating it to the craft. The port uses the moving ship’s position so the [documented tactic](../original/project-report.md#actual-game-play-guide) works. The original [dragon hit routine](../../legacy/game/dragon/ddDragon.h#L105-L163) takes the dragon out of play on the first hit.
 
 ## Controls
+
+These are the Island City controls. The [Aurora Reach](#aurora-reach) section above covers its changes to movement and targeting.
 
 | Action | Default | Behaviour |
 | --- | --- | --- |
