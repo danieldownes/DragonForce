@@ -1,0 +1,852 @@
+{
+  "schemaVersion": 1,
+  "coordinateSystem": "right-handed, +Y up",
+  "units": "source units",
+  "models": [
+    {
+      "role": "development",
+      "source": "LaserBlast.X",
+      "aliases": [
+        "Spacecraft/Missile/LaserBlast.X"
+      ],
+      "sourceSha256": "64cd6006dbaad590e35cab54d239c35ccafceb770b401a9990213cc758a2e6a6",
+      "file": "LaserBlast.glb",
+      "triangles": 96,
+      "bounds": [
+        [
+          -0.1394,
+          -0.3591,
+          -8.9416
+        ],
+        [
+          0.2147,
+          -0.0118,
+          -6.8076
+        ]
+      ],
+      "textures": [
+        "LaserBlast.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "engine",
+      "source": "Spacecraft/Engine/RocketMotor.x",
+      "aliases": [],
+      "sourceSha256": "1a9839d9467309bb926e5dec218839d72a9acd164b0de36cd57dbaa53840e466",
+      "file": "Spacecraft/Engine/RocketMotor.glb",
+      "triangles": 96,
+      "bounds": [
+        [
+          -2.8883,
+          -1.2225,
+          -14.337
+        ],
+        [
+          2.5048,
+          1.0666,
+          -6.9266
+        ]
+      ],
+      "textures": [
+        "rocket1.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "missile",
+      "source": "Spacecraft/Missile/cannon1.x",
+      "aliases": [
+        "cannon1.x"
+      ],
+      "sourceSha256": "a50b51c1ac224f1e5166668ecce01083a5c16e2d2459dc0c3259815cecbb1120",
+      "file": "Spacecraft/Missile/cannon1.glb",
+      "triangles": 8,
+      "bounds": [
+        [
+          -0.4146,
+          -0.5424,
+          -11.3763
+        ],
+        [
+          0.4126,
+          0.2848,
+          -1.0759
+        ]
+      ],
+      "textures": [
+        "cannon1.bmp"
+      ],
+      "animations": []
+    },
+    {
+      "role": "supply",
+      "source": "SupplyRepair.X",
+      "aliases": [],
+      "sourceSha256": "3ab2c1eee68c404938fbcc384d71e6581b1716fcdb457b833a7f6fdc9898ea38",
+      "file": "SupplyRepair.glb",
+      "triangles": 3573,
+      "bounds": [
+        [
+          -97.7734,
+          -51.5296,
+          -60.0075
+        ],
+        [
+          82.8585,
+          37.2243,
+          96.4245
+        ]
+      ],
+      "textures": [
+        "metal02.png"
+      ],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "__hspace.X",
+      "aliases": [],
+      "sourceSha256": "891651e22a0d20d9a3c13e0af0f71eb0622cbda9ca48833cae24583b3ba79d7d",
+      "file": "__hspace.glb",
+      "triangles": 180,
+      "bounds": [
+        [
+          -72.51,
+          -66.4116,
+          -760.5919
+        ],
+        [
+          72.6099,
+          68.1382,
+          747.303
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "__sc20.X",
+      "aliases": [],
+      "sourceSha256": "24cc8e837acfc37e059d09d4ce36f280095eb1e612900a7b5b972bd84e77d337",
+      "file": "__sc20.glb",
+      "triangles": 3008,
+      "bounds": [
+        [
+          -113.5815,
+          -28.5286,
+          -79.3038
+        ],
+        [
+          112.7564,
+          17.4368,
+          156.2702
+        ]
+      ],
+      "textures": [
+        "spacecra.png"
+      ],
+      "animations": [],
+      "textureSubstitutions": {
+        "spacecraft_textures_design3.png": "spacecra.png"
+      }
+    },
+    {
+      "role": "development",
+      "source": "_hspace.X",
+      "aliases": [],
+      "sourceSha256": "d507f9e0ad27541f2f58f362b1c9b65ecfe2b5c84464e351bc5f45e018916c58",
+      "file": "_hspace.glb",
+      "triangles": 180,
+      "bounds": [
+        [
+          -48.195,
+          -47.7716,
+          -191.3764
+        ],
+        [
+          50.5753,
+          49.4982,
+          190.2217
+        ]
+      ],
+      "textures": [
+        "hspace.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "_sc20.X",
+      "aliases": [],
+      "sourceSha256": "05c12e6234cbadc8aaf438d522c16ee06dfd5af99ca758fe557c64b9312509bb",
+      "file": "_sc20.glb",
+      "triangles": 3008,
+      "bounds": [
+        [
+          -113.5816,
+          -28.5286,
+          -79.3038
+        ],
+        [
+          112.7564,
+          17.4367,
+          156.2702
+        ]
+      ],
+      "textures": [
+        "spacecra.jpg"
+      ],
+      "animations": [],
+      "textureSubstitutions": {
+        "spacecraft_textures_design3.jpg": "spacecra.jpg"
+      }
+    },
+    {
+      "role": "development",
+      "source": "arrow.X",
+      "aliases": [],
+      "sourceSha256": "66432b57f1c5a9ea866f6ce548e8c4ed4c0e8df3e616d3633c5bc130504d35cd",
+      "file": "arrow.glb",
+      "triangles": 6,
+      "bounds": [
+        [
+          -10.6042,
+          -16.0361,
+          -5.3589
+        ],
+        [
+          32.8075,
+          16.0413,
+          5.3489
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "city.x",
+      "aliases": [],
+      "sourceSha256": "ac5dd8c6ad2587e38e96ae669e06df1652d3d370fd5286d7a9b385f8583e1242",
+      "file": "city.glb",
+      "triangles": 96,
+      "bounds": [
+        [
+          -52.4143,
+          0.0,
+          -22.6404
+        ],
+        [
+          87.3796,
+          1031.5892,
+          732.127
+        ]
+      ],
+      "textures": [
+        "cluster_.bmp"
+      ],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "city/citytest4.x",
+      "aliases": [],
+      "sourceSha256": "1f1e0a2d2109f40b1693405f9a64b48a1497c75d383f70c0a1afadd2321b46e9",
+      "file": "city/citytest4.glb",
+      "triangles": 1028,
+      "bounds": [
+        [
+          -293.8971,
+          -363.4622,
+          -257.1531
+        ],
+        [
+          311.9061,
+          223.5047,
+          231.7398
+        ]
+      ],
+      "textures": [
+        "city/bulky.bmp",
+        "city/tall.bmp",
+        "city/rustBrid.bmp",
+        "city/SmlTowr2.bmp",
+        "city/SmlTowr1.bmp",
+        "city/ruin2.bmp",
+        "city/ruin1.bmp",
+        "city/flyt2.bmp",
+        "city/flyt1.bmp",
+        "city/flyt3.bmp"
+      ],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "city/the_city.3DS",
+      "aliases": [],
+      "sourceSha256": "0bc43379a1025bb6f716ccc9ac809229fa3607d9e88efa756d1f6d5c9ebdf0e5",
+      "file": "city/the_city-3ds.glb",
+      "triangles": 5566,
+      "bounds": [
+        [
+          -300.7049,
+          -371.5341,
+          -245.2164
+        ],
+        [
+          333.6212,
+          234.3873,
+          266.6949
+        ]
+      ],
+      "textures": [
+        "city/undrgrd.bmp",
+        "city/grass.BMP",
+        "city/bulky.bmp",
+        "city/tall.bmp",
+        "city/rustBrid.bmp",
+        "city/ryan.bmp",
+        "city/SmlTowr1.bmp",
+        "city/SmlTowr2.bmp",
+        "city/ruin1.bmp",
+        "city/ruin2.bmp",
+        "city/flyt1.bmp",
+        "city/flyt3.bmp",
+        "city/flyt2.bmp"
+      ],
+      "animations": []
+    },
+    {
+      "role": "island",
+      "source": "city/the_city.x",
+      "aliases": [],
+      "sourceSha256": "1e2a1facdd987786098d4c766ad169b427dcf0bb44c6b315c22caade2f828c14",
+      "file": "city/the_city.glb",
+      "triangles": 5566,
+      "bounds": [
+        [
+          -300.7049,
+          -371.5341,
+          -245.2164
+        ],
+        [
+          333.6212,
+          234.3873,
+          266.6949
+        ]
+      ],
+      "textures": [
+        "city/undrgrd.bmp",
+        "city/grass.BMP",
+        "city/bulky.bmp",
+        "city/tall.bmp",
+        "city/rustBrid.bmp",
+        "city/ryan.bmp",
+        "city/SmlTowr1.bmp",
+        "city/SmlTowr2.bmp",
+        "city/ruin1.bmp",
+        "city/ruin2.bmp",
+        "city/flyt1.bmp",
+        "city/flyt3.bmp",
+        "city/flyt2.bmp"
+      ],
+      "animations": []
+    },
+    {
+      "role": "dragon",
+      "source": "dragon/dragon.x",
+      "aliases": [],
+      "sourceSha256": "3d61caa3756cae7c94884d0873abe9569f6dcbdc9a76f640e3a213f72fb4be21",
+      "file": "dragon/dragon.glb",
+      "triangles": 2102,
+      "bounds": [
+        [
+          -195.0458,
+          -89.8059,
+          -254.6998
+        ],
+        [
+          194.7923,
+          75.5485,
+          45.2927
+        ]
+      ],
+      "textures": [
+        "dragon/BODY.png",
+        "dragon/HEAD4.png",
+        "dragon/LEGS.png"
+      ],
+      "animations": [
+        "Anim-1"
+      ]
+    },
+    {
+      "role": "hyperspace",
+      "source": "hspace.X",
+      "aliases": [],
+      "sourceSha256": "1a5fd551c7a3da55b1f7920d9c427bb522bdda73dc2ce4979c966d9b2e6c8c90",
+      "file": "hspace.glb",
+      "triangles": 180,
+      "bounds": [
+        [
+          -64.4021,
+          -68.2896,
+          -5312.3711
+        ],
+        [
+          66.782,
+          70.0162,
+          5271.9829
+        ]
+      ],
+      "textures": [
+        "hspace.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "hspace2.X",
+      "aliases": [],
+      "sourceSha256": "e57c2256c19ae99328af6fc36889efcdb383916bffb26b6930b54ecd46ed5715",
+      "file": "hspace2.glb",
+      "triangles": 180,
+      "bounds": [
+        [
+          -64.4019,
+          -68.2894,
+          -1062.2757
+        ],
+        [
+          66.7822,
+          70.0159,
+          760.8629
+        ]
+      ],
+      "textures": [
+        "hspace.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "player",
+      "source": "sc20.x",
+      "aliases": [
+        "Spacecraft/Model/sc20.x"
+      ],
+      "sourceSha256": "87831145e7d35a3f9ce813f82aedfc908ab2afd9b46acd4773e5ac7dfec7977c",
+      "file": "sc20.glb",
+      "triangles": 3008,
+      "bounds": [
+        [
+          -113.5815,
+          -28.5286,
+          -79.3038
+        ],
+        [
+          112.7564,
+          17.4368,
+          156.2702
+        ]
+      ],
+      "textures": [
+        "spacecra.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "patrol",
+      "source": "scPatrol.x",
+      "aliases": [],
+      "sourceSha256": "2e029b28e25b674bd6f2a0f8287a6830b1106bdb5c029560063585bd1f060d38",
+      "file": "scPatrol.glb",
+      "triangles": 3008,
+      "bounds": [
+        [
+          -113.5815,
+          -28.5286,
+          -79.3038
+        ],
+        [
+          112.7564,
+          17.4368,
+          156.2702
+        ]
+      ],
+      "textures": [
+        "scpatrol.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "skybox",
+      "source": "skybox2.x",
+      "aliases": [],
+      "sourceSha256": "3fb283177a9ab661531ba2005e1a6d02915842bcff3a3829f2a2cdb7f28c8130",
+      "file": "skybox2.glb",
+      "triangles": 12,
+      "bounds": [
+        [
+          -3.0,
+          -3.0,
+          -3.0
+        ],
+        [
+          3.0,
+          3.0,
+          3.0
+        ]
+      ],
+      "textures": [
+        "SkyBox_Top.jpg",
+        "SkyBox_Right.jpg",
+        "SkyBox_Left.jpg",
+        "SkyBox_Front.jpg",
+        "SkyBox_Back.jpg",
+        "Skybox_Bottom.jpg"
+      ],
+      "animations": []
+    },
+    {
+      "role": "development",
+      "source": "spacecraft16.x",
+      "aliases": [],
+      "sourceSha256": "479b113c02d90d0661e65d7bf5bb67e09b579e925f628a771dccf88b81937de5",
+      "file": "spacecraft16.glb",
+      "triangles": 3008,
+      "bounds": [
+        [
+          -117.5083,
+          -29.302,
+          -112.9955
+        ],
+        [
+          115.0917,
+          18.3171,
+          129.2717
+        ]
+      ],
+      "textures": [
+        "spacecra.png"
+      ],
+      "animations": []
+    },
+    {
+      "role": "station",
+      "source": "stationv4.x",
+      "aliases": [],
+      "sourceSha256": "805cbef8bcafc57173fb9ae979bb25833cf71ba68f1a76639423720ec45cee8d",
+      "file": "stationv4.glb",
+      "triangles": 12848,
+      "bounds": [
+        [
+          -95.1699,
+          -93.2574,
+          -40.1656
+        ],
+        [
+          92.7051,
+          94.6176,
+          60.4644
+        ]
+      ],
+      "textures": [
+        "metal02.bmp"
+      ],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/bigship1.x",
+      "aliases": [],
+      "sourceSha256": "e9bad5d74330e0a223f604e48d1127defa586bba92c9471f8742e015cd35f8c7",
+      "file": "xFiles/bigship1.glb",
+      "triangles": 8686,
+      "bounds": [
+        [
+          -7.099,
+          -7.2768,
+          -9.3454
+        ],
+        [
+          7.0317,
+          6.8538,
+          11.1008
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/concept plane 3.x",
+      "aliases": [],
+      "sourceSha256": "c9d61d56b38b64956d3d133b95aa8d766950451bdad3f4eded489d608b7f09e9",
+      "file": "xFiles/concept plane 3.glb",
+      "triangles": 398,
+      "bounds": [
+        [
+          -6.7344,
+          -1.7132,
+          -7.4215
+        ],
+        [
+          6.7344,
+          1.723,
+          7.4215
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/shusui.x",
+      "aliases": [],
+      "sourceSha256": "ca145cde4daa3680a7f8e78866b87e910a4251f9f14d41864f9b49955aeb3112",
+      "file": "xFiles/shusui.glb",
+      "triangles": 678,
+      "bounds": [
+        [
+          -1.4519,
+          -0.3844,
+          -0.904
+        ],
+        [
+          1.4519,
+          0.3844,
+          0.904
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/space station 5.x",
+      "aliases": [],
+      "sourceSha256": "64922329fd9d2c3ff7ffd1f878d326a666050ba01948c7e3f8b5ff9d2baf6e7c",
+      "file": "xFiles/space station 5.glb",
+      "triangles": 536,
+      "bounds": [
+        [
+          -10.7021,
+          -11.2531,
+          -35.0
+        ],
+        [
+          10.7021,
+          11.2531,
+          35.0
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/space station 7.x",
+      "aliases": [],
+      "sourceSha256": "0d693053e59ab1f07c702fa202504e6d41f9717072ecb59d05dbc5304c2dfa4c",
+      "file": "xFiles/space station 7.glb",
+      "triangles": 540,
+      "bounds": [
+        [
+          -100.0,
+          -131.906,
+          -100.0
+        ],
+        [
+          100.0,
+          131.906,
+          100.0
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/spaceship 13.x",
+      "aliases": [],
+      "sourceSha256": "95f43a16522c718831b12b438802ed71525ea057ecc87ea6269f557d69d2e48c",
+      "file": "xFiles/spaceship 13.glb",
+      "triangles": 476,
+      "bounds": [
+        [
+          -4.1336,
+          -3.3035,
+          -5.5
+        ],
+        [
+          4.1336,
+          3.3035,
+          5.5
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/spaceship 2.x",
+      "aliases": [],
+      "sourceSha256": "e3b629a625f03a7ba63ccbe66602fdf430eb009f6a84b96e218703e0f124e373",
+      "file": "xFiles/spaceship 2.glb",
+      "triangles": 432,
+      "bounds": [
+        [
+          -1.4847,
+          -2.2217,
+          -2.9855
+        ],
+        [
+          1.4847,
+          2.2217,
+          2.9855
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/spaceship 5.x",
+      "aliases": [],
+      "sourceSha256": "e49d07e84ccc811f3599faebcdb4ae345f0dc33239282f49f6127469deee4dfa",
+      "file": "xFiles/spaceship 5.glb",
+      "triangles": 412,
+      "bounds": [
+        [
+          -4.4925,
+          -1.1853,
+          -5.0
+        ],
+        [
+          4.4925,
+          1.1853,
+          5.0
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/spaceship 8.x",
+      "aliases": [],
+      "sourceSha256": "5d0843805ecb54b83110a616263b3cdc9a6c505dc9167476d03106518f1cc010",
+      "file": "xFiles/spaceship 8.glb",
+      "triangles": 532,
+      "bounds": [
+        [
+          -7.5882,
+          -40.6526,
+          -30.2923
+        ],
+        [
+          7.5882,
+          40.6526,
+          30.2923
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/sphere.x",
+      "aliases": [],
+      "sourceSha256": "b88fdc3b7feb23e115dd1be3c9f1b44d012bb36162af17433f87b3d0ba39d58c",
+      "file": "xFiles/sphere.glb",
+      "triangles": 4512,
+      "bounds": [
+        [
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "textures": [],
+      "animations": [
+        "AnimationSet_sphere"
+      ],
+      "textureSubstitutions": {
+        "earth.bmp": null
+      }
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/sphere0.x",
+      "aliases": [],
+      "sourceSha256": "73fdc7e7a01da8dd418496ba3f5103165a40058b0ee31bbe33f785070f2ecc02",
+      "file": "xFiles/sphere0.glb",
+      "triangles": 108,
+      "bounds": [
+        [
+          -1.9998,
+          -1.9998,
+          -2.0
+        ],
+        [
+          2.0,
+          2.0,
+          1.9998
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/sphere4.x",
+      "aliases": [],
+      "sourceSha256": "5c4c5c69e8faf04df0273380d4a7385dc5fcf684b73fa7597961381f59efe16d",
+      "file": "xFiles/sphere4.glb",
+      "triangles": 1200,
+      "bounds": [
+        [
+          -1.9998,
+          -1.9998,
+          -2.0
+        ],
+        [
+          2.0,
+          2.0,
+          1.9998
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    },
+    {
+      "role": "reference",
+      "source": "xFiles/star sail.x",
+      "aliases": [],
+      "sourceSha256": "daff304fe00dafeb06a21c5d5a3417ae004f4fadc8402c5cc3f8a0fb26390025",
+      "file": "xFiles/star sail.glb",
+      "triangles": 352,
+      "bounds": [
+        [
+          -22.1303,
+          -25.0003,
+          -12.3993
+        ],
+        [
+          22.1303,
+          24.9997,
+          12.3998
+        ]
+      ],
+      "textures": [],
+      "animations": []
+    }
+  ]
+}
