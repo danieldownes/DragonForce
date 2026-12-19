@@ -1,5 +1,7 @@
 import { MathUtils, Vector3 } from 'three'
 import { dragonContact } from './collision'
+import { ReachFlight } from './reach-flight'
+import { sphereContact, type ReachBoss } from './reach-boss'
 import type { createDragons } from './dragons'
 import type { Flight, FlightInput } from './flight'
 
@@ -12,12 +14,14 @@ export const fuelRate = hz / ticksPerUnit
 const shotTicks = 40
 const range = (shotTicks * (shotTicks + 1) * (2 * shotTicks + 1)) / 60
 
-type Flock = Pick<
+type Flock = { boss?: ReachBoss } & Pick<
   ReturnType<typeof createDragons>,
   'dragons' | 'remaining' | 'isAlive' | 'down' | 'velocity' | 'update' | 'reset'
 >
 export type Result = 'won' | 'empty' | 'wreck'
 export type MissionEvent =
+  | { kind: 'bossHit'; position: Vector3 }
+  | { kind: 'bossArrival' | 'fireball' }
   | { kind: 'shot' | 'ram'; index: number; position: Vector3 }
   | { kind: 'wall'; position: Vector3 }
   | { kind: 'impact'; damage: number }
@@ -44,6 +48,7 @@ export class Mission {
   private ticks = 0
   private pendingTicks = 0
   private trigger = false
+  private hitBoss = false
   private readonly oldShip = new Vector3()
   private readonly oldDragons: Vector3[]
   private readonly delta = new Vector3()
@@ -51,7 +56,7 @@ export class Mission {
   private readonly aim = new Vector3()
 
   constructor(
-    private readonly ship: Flight,
+    readonly ship: Flight,
     private readonly flock: Flock,
   ) {
     this.oldDragons = flock.dragons.map(() => new Vector3())
@@ -75,14 +80,18 @@ export class Mission {
     this.ticks = this.pendingTicks = this.shots = this.rams = this.bolt.age = 0
     this.tracking = -1
     this.result = null
+    this.hitBoss = false
     this.trigger = false
     this.events.length = 0
   }
 
   trackNext() {
+    const boss = this.flock.boss
+    if (boss?.active) return (this.tracking = boss.index)
     const count = this.flock.dragons.length
     for (let step = 1; step <= count; step++) {
       const i = (this.tracking + step) % count
+      if (this.ship instanceof ReachFlight && !this.ship.inArc(this.flock.dragons[i].position)) continue
       if (this.flock.isAlive(i)) return (this.tracking = i)
     }
     return (this.tracking = -1)
@@ -113,13 +122,30 @@ export class Mission {
     const { flock, ship, bolt } = this
     this.oldShip.copy(ship.position)
     flock.dragons.forEach((d, i) => this.oldDragons[i].copy(d.position))
-    if (input.horizontal || input.vertical) this.tracking = -1
-    if (this.tracking !== -1) this.track(input.thrust && !fire)
+    if (ship instanceof ReachFlight) {
+      if (
+        this.tracking !== -1 &&
+        this.tracking !== flock.boss?.index &&
+        !ship.inArc(flock.dragons[this.tracking].position)
+      )
+        this.tracking = -1
+    } else {
+      if (input.horizontal || input.vertical) this.tracking = -1
+      if (this.tracking !== -1) this.track(input.thrust && !fire)
+    }
     const hull = ship.hull
     ship.update(1 / hz, input)
     flock.update(1 / hz)
+    if (flock.boss) {
+      const active = flock.boss.active
+      if (flock.boss.update(1 / hz, ship, this.oldShip)) this.events.push({ kind: 'fireball' })
+      if (!active && flock.boss.active) {
+        this.tracking = -1
+        this.events.push({ kind: 'bossArrival' })
+      }
+    }
     if (ship.hull < hull) {
-      this.tracking = -1
+      if (!flock.boss?.active) this.tracking = -1
       this.events.push({ kind: 'impact', damage: hull - ship.hull })
     }
     this.checkDragons('player', this.oldShip, ship.position, 1)
@@ -127,6 +153,7 @@ export class Mission {
       bolt.age = 0
     } else if (bolt.age || fire) {
       if (!bolt.age) {
+        this.hitBoss = false
         this.events.push({ kind: 'fire' })
         bolt.position.copy(this.oldShip)
         this.forward(bolt.direction)
@@ -148,7 +175,7 @@ export class Mission {
     // Both loss checks came after the win check in RenderAlienCity.
     if (!ship.hull) this.result = 'wreck'
     else if (!this.fuel) this.result = 'empty'
-    else if (!flock.remaining) this.result = 'won'
+    else if (flock.boss ? !flock.boss.health : !flock.remaining) this.result = 'won'
   }
 
   private checkDragons(actor: 'player' | 'missile', start: Vector3, end: Vector3, limit: number) {
@@ -156,8 +183,19 @@ export class Mission {
     for (let i = 0; i < flock.dragons.length; i++) {
       if (!flock.isAlive(i)) continue
       const position = flock.dragons[i].position
-      const hit = dragonContact(start, end, this.oldDragons[i], position, actor)
-      if (hit === null || hit > limit || !flock.down(i)) continue
+      const boss = flock.boss?.index === i
+      if (boss && actor === 'missile' && this.hitBoss) continue
+      const hit = boss
+        ? sphereContact(start, end, this.oldDragons[i], position, 25)
+        : dragonContact(start, end, this.oldDragons[i], position, actor)
+      if (hit === null || hit > limit) continue
+      // A broad target overlaps the same round for several ticks. Keep
+      // the normal reload time and only award one hit per round.
+      if (boss && actor === 'missile') this.hitBoss = true
+      if (!flock.down(i)) {
+        if (boss) this.events.push({ kind: 'bossHit', position: start.clone().lerp(end, hit) })
+        continue
+      }
       if (this.tracking === i) this.tracking = -1
       const ram = actor === 'player'
       if (ram) this.rams++
@@ -167,6 +205,15 @@ export class Mission {
   }
 
   private forward(out: Vector3) {
+    if (this.ship instanceof ReachFlight) {
+      const target = this.tracking
+      if (target === -1) return this.ship.gunDirection(out)
+      const position = this.flock.dragons[target].position
+      return out
+        .subVectors(position, this.ship.position)
+        .addScaledVector(this.flock.velocity(target), travelTime(out.length()))
+        .normalize()
+    }
     const { viewYaw: yaw, viewPitch: pitch } = this.ship
     const flat = Math.cos(pitch)
     return out.set(-Math.sin(yaw) * flat, Math.sin(pitch), -Math.cos(yaw) * flat)
@@ -202,7 +249,10 @@ export class Mission {
       if (!flock.isAlive(i)) continue
       const dragon = flock.dragons[i].position
       this.aim.copy(dragon).addScaledVector(flock.velocity(i), travelTime(ship.position.distanceTo(dragon)))
-      const contact = dragonContact(ship.position, this.end, this.aim, this.aim, 'missile')
+      const contact =
+        i === flock.boss?.index
+          ? sphereContact(ship.position, this.end, this.aim, this.aim, 25)
+          : dragonContact(ship.position, this.end, this.aim, this.aim, 'missile')
       if (contact === null || contact > fraction) continue
       onTarget = true
       fraction = contact

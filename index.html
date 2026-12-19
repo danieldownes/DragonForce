@@ -153,22 +153,22 @@
         <button id="return-title">Main menu</button>
       </div>
       <div class="quick">
-        <span><kbd data-shortcut="KeyW">W</kbd> Thrust</span
-        ><span><kbd data-shortcut="KeyS">S</kbd> Brake</span
+        <span><kbd data-shortcut="KeyW">W</kbd> <span data-reach-label="Faster">Thrust</span></span
+        ><span><kbd data-shortcut="KeyS">S</kbd> <span data-reach-label="Slower">Brake</span></span
         ><span><kbd data-shortcut="Space">Space</kbd> Fire</span
         ><span
           ><svg viewBox="0 0 20 24">
             <rect x="3" y="2" width="14" height="20" rx="7" />
             <path d="M10 6v4" />
           </svg>
-          Steer</span
+          <span data-reach-label="Pan">Steer</span></span
         >
       </div>
     </div>
     <div id="flight-tips" class="quick">
-      <span id="drag-tip">Drag to steer</span>
+      <span id="drag-tip" data-reach-label="Drag to pan">Drag to steer</span>
       <span><kbd data-shortcut="Space">Space</kbd> Fire</span>
-      <span><kbd data-shortcut="KeyF">F</kbd> Track dragon</span>
+      <span><kbd data-shortcut="KeyF">F</kbd> <span data-reach-label="Lock cannon">Track dragon</span></span>
       <span><kbd data-shortcut="KeyP">P</kbd> Paths</span>
       <span><kbd>Esc</kbd> Pause</span>
     </div>
@@ -182,13 +182,13 @@
     </div>
     <div id="radar-label"><i></i><span id="remaining">4 dragons</span></div>
     <div id="touch">
-      <button data-key="KeyS">Brake</button><button data-key="KeyW">Thrust</button>
-      <button data-key="KeyF">Track</button><button data-key="KeyP">Paths</button
+      <button data-key="KeyS" data-reach-label="Slower">Brake</button><button data-key="KeyW" data-reach-label="Faster">Thrust</button>
+      <button data-key="KeyF" data-reach-label="Lock">Track</button><button data-key="KeyP">Paths</button
       ><button data-key="Space">Fire</button>
     </div>
     <dialog id="leaderboard" aria-labelledby="ranking">
       <h2 id="ranking">High scores</h2>
-      <p>The five fastest victories on this device. Hull strength breaks a tie.</p>
+      <p id="score-rule">The five fastest victories on this device. Hull strength breaks a tie.</p>
       <p id="no-times">Complete this mission to record your first time.</p>
       <table id="times" hidden>
         <thead>
@@ -219,21 +219,18 @@
           <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
         </button>
       </div>
-      <p>
-        Shoot or ram all <span id="objective-count">four</span> dragons before fuel runs out. Fire when the sight turns amber. Ramming is safe,
-        but hitting scenery damages the hull. Hovering still uses fuel. Steer to release tracking.
-      </p>
+      <p id="objective"></p>
       <div class="bindings">
-        <div>Steer <b>Mouse / Arrows</b></div>
+        <div><span data-reach-label="Pan">Steer</span> <b>Mouse / Arrows</b></div>
         <div>
           Boost <b>Shift + <span data-shortcut="KeyW">W</span></b>
         </div>
-        <div>Thrust <button data-shortcut="KeyW">W</button></div>
-        <div>Brake <button data-shortcut="KeyS">S</button></div>
-        <div>Next dragon <button data-shortcut="KeyF">F</button></div>
+        <div><span data-reach-label="Faster">Thrust</span> <button data-shortcut="KeyW">W</button></div>
+        <div><span data-reach-label="Slower">Brake</span> <button data-shortcut="KeyS">S</button></div>
+        <div><span data-reach-label="Lock cannon">Next dragon</span> <button data-shortcut="KeyF">F</button></div>
         <div>Show paths <button data-shortcut="KeyP">P</button></div>
         <div>Camera <button data-shortcut="KeyC">C</button></div>
-        <div>Level nose <button data-shortcut="KeyR">R</button></div>
+        <div><span data-reach-label="Recenter">Level nose</span> <button data-shortcut="KeyR">R</button></div>
         <div>Restart mission <button data-shortcut="Home">Home</button></div>
         <div>
           Fire <b>Click / <button data-shortcut="Space">Space</button></b>

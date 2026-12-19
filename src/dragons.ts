@@ -3,6 +3,7 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import flights from '../assets/converted/data/flight-paths.json' with { type: 'json' }
 import { islandContacts } from './collision'
+import type { ReachBoss } from './reach-boss'
 
 // Keep the original per-segment timing at the equivalent of 60 updates/s.
 const legacyHz = 60
@@ -84,13 +85,18 @@ function wingbeat(source: THREE.AnimationClip) {
   return clip
 }
 
-export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, contacts = islandContacts) {
+export function createDragons(
+  gltf: GLTF,
+  routes: Route[] = originalRoutes,
+  contacts = islandContacts,
+  boss?: ReachBoss,
+) {
   const group = new THREE.Group()
   group.name = 'Dragons'
   const paths = makePaths(routes)
   const clip = wingbeat(gltf.animations[0])
   const dragons: THREE.Group[] = []
-  const mixers = routes.map((_, index) => {
+  const mixers = Array.from({ length: routes.length + (boss ? 1 : 0) }, (_, index) => {
     const dragon = new THREE.Group()
     dragon.name = routes === originalRoutes ? flights.paths[index].id : 'patrol-' + (index + 1)
     const model = clone(gltf.scene)
@@ -104,6 +110,7 @@ export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, cont
       }
     })
     dragon.add(model)
+    if (boss?.index === index) boss.attach(dragon, group)
     dragons.push(dragon)
     group.add(dragon)
     const mixer = new THREE.AnimationMixer(model)
@@ -120,12 +127,14 @@ export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, cont
   let elapsed = 0
 
   function isAlive(i: number) {
+    if (boss?.index === i) return boss.active
     return dragons[i] !== undefined && !falls.has(i)
   }
 
   function velocity(i: number) {
     const fall = falls.get(i)
     if (fall) return fall.velocity.clone()
+    if (boss?.index === i) return boss.velocity.clone()
     // Differentiate the current cubic in game units/s. Sampling across
     // a gap in the route would create a spurious lead indicator.
     const t = snapParameter(elapsed * segmentRate)
@@ -140,6 +149,11 @@ export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, cont
   }
 
   function down(i: number) {
+    if (boss?.index === i) {
+      if (!boss.wound()) return false
+      falls.set(i, { velocity: boss.velocity.clone().multiplyScalar(0.6), stopped: false })
+      return true
+    }
     if (!isAlive(i)) return false
     // ddDragon::CheckIfDie extrapolates one step on the same segment.
     const t = snapParameter(elapsed * segmentRate)
@@ -201,6 +215,10 @@ export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, cont
         advanceFall(dragon, fall, dt, dragon === followed)
         continue
       }
+      if (boss?.index === i) {
+        if (boss.active) mixers[i].update(dt * 0.73)
+        continue
+      }
       sample(route, t, dragon.position)
       // Average the two directions, giving the slower part of a hairpin
       // equal weight. The signed turn about +Y fades in a near-vertical dive.
@@ -229,9 +247,11 @@ export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, cont
     // The two-second clip contains two wingbeats. Space the four dragons
     // across one beat so their strokes stay distinct even on the first frame.
     mixers.forEach((mixer, i) => {
-      dragons[i].visible = paths.children[i].visible = true
+      dragons[i].visible = true
+      if (paths.children[i]) paths.children[i].visible = true
       mixer.setTime(((i + 0.5) * clip.duration) / (2 * mixers.length))
     })
+    boss?.reset()
     update(0)
   }
 
@@ -244,10 +264,11 @@ export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, cont
     isAlive,
     down,
     previewFall,
+    boss,
     contacts,
     velocity,
     get remaining() {
-      return dragons.length - falls.size
+      return dragons.length - falls.size - (boss && !boss.active && boss.health > 0 ? 1 : 0)
     },
     setPaths(visible: boolean) {
       paths.visible = visible

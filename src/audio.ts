@@ -161,7 +161,7 @@ export class FlightAudio {
   update(flying: boolean, speed: number) {
     if (!this.enabled) return
     const t = this.context!.currentTime
-    this.gain!.gain.setTargetAtTime(flying ? 0.058 + speed * 0.00118 : 0, t, 0.13)
+    this.gain!.gain.setTargetAtTime(flying ? 0.026 + speed * 0.00053 : 0, t, 0.13)
     this.engine!.playbackRate.setTargetAtTime(0.65 + speed * 0.0048, t, 0.13)
   }
   private tone(from: number, to: number, length: number, volume: number, name = 'tone') {
@@ -184,6 +184,9 @@ export class FlightAudio {
   }
   fire() {
     void this.play('pulse', 0.22, [930, 100, 0.22])
+  }
+  fireball() {
+    this.tone(210, 39, 0.6, 0.1, 'fireball')
   }
   wall() {
     void this.play('ricochet', 0.12, [420, 85, 0.13])

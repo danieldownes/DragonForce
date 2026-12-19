@@ -66,5 +66,5 @@ export function createBindings(dialog: HTMLDialogElement) {
     refresh()
     return true
   }
-  return { resolve, capture }
+  return { resolve, capture, refresh }
 }

@@ -29,7 +29,10 @@ function districtDistance(x: number) {
 }
 
 function rim(x: number, side: number) {
-  const edge = 276 + 72 * noise(x / 164, side * 15) + 37 * noise(x / 52, side * 5) + 12 * hash(x, side)
+  // Eroded inlets between districts and narrow, broken promontories.
+  const inlet = smoothstep(districtDistance(x), 245, 385) * noise(x / 160, side * 6)
+  const spur = 1 - Math.abs(2 * noise(x / 84, side * 15) - 1)
+  const edge = 274 + 102 * noise(x / 192, side * 5) + 94 * spur ** 3 + 26 * hash(x, side) - 141 * inlet
   return lerp(edge, 106, smoothstep(Math.abs(x), halfLength - 190, halfLength))
 }
 
@@ -94,7 +97,7 @@ const last = rows[0].length - 1
 const mid = (last - 1) / 2
 
 // Barycentric interpolation on the same diagonal as the rendered triangles.
-export function reachHeight(x: number, z: number) {
+function islandHeight(x: number, z: number) {
   if (Math.abs(x) > halfLength) return -Infinity
   const u = (x + halfLength) / step
   const i = Math.min(Math.floor(u), rows.length - 2)
@@ -113,6 +116,199 @@ export function reachHeight(x: number, z: number) {
     return lerp(a[j + 1].y, b[j + 1].y, f) - ((hi - z) * (b[j + 1].y - b[j].y)) / (b[j + 1].z - b[j].z)
   }
   return -Infinity
+}
+
+// Irregular mountain chains, interrupted by open passes. Each tuple gives
+// the foot position, summit elevation and two radii of the main outcrop.
+const ranges = [
+  [-2370, -507, 238, 127, 138],
+  [-2010, -570, 338, 230, 173],
+  [-1690, -538, 472, 253, 188],
+  [-1270, -632, 295, 165, 148],
+  [-888, -528, 382, 226, 154],
+  [-540, -464, 256, 145, 131],
+  [-196, -604, 507, 292, 215],
+  [168, -523, 279, 171, 150],
+  [723, -524, 384, 208, 158],
+  [1092, -668, 480, 229, 176],
+  [1505, -480, 251, 122, 139],
+  [1950, -596, 364, 274, 161],
+  [2235, -513, 501, 163, 129],
+  [2460, -551, 232, 110, 105],
+  [-2330, 580, 372, 179, 157],
+  [-1880, 531, 400, 185, 167],
+  [-1595, 485, 305, 141, 164],
+  [-1156, 576, 465, 271, 182],
+  [-821, 482, 202, 170, 142],
+  [-443, 613, 338, 207, 151],
+  [-103, 685, 452, 215, 160],
+  [408, 532, 235, 185, 130],
+  [693, 524, 416, 211, 158],
+  [1240, 605, 310, 245, 178],
+  [1470, 472, 270, 130, 139],
+  [1820, 601, 523, 244, 203],
+  [2123, 550, 316, 175, 149],
+  [2480, 458, 208, 104, 118],
+]
+
+function peak(x: number, z: number, y: number, rx: number, rz: number) {
+  const n = 7 + Math.floor(hash(x, z) * 4)
+  const summit = new T.Vector3(x + (hash(x, 1) - 0.5) * rx * 0.81, y, z + (hash(x, 2) - 0.5) * rz * 0.3)
+  const foot = Array.from({ length: n }, (_, i) => {
+    const angle = (2 * Math.PI * (i + 0.38 * hash(x, i))) / n
+    const r = 0.66 + 0.34 * hash(z, i)
+    return new T.Vector3(x + r * rx * Math.cos(angle), 0, z + r * rz * Math.sin(angle))
+  })
+  const root = new T.Vector3(x, -rz * (0.51 + 0.85 * hash(x, 5)), z)
+  return { foot, summit, root, bounds: new T.Box3().setFromPoints(foot) }
+}
+
+const peaks = ranges.flatMap(([x, z, y, rx, rz]) => {
+  const cluster = [peak(x, z, y, rx, rz)]
+  for (const side of [-1, 1]) {
+    const h = 0.32 + 0.56 * hash(x, side * 7)
+    const w = 0.24 + hash(x, side * 9) * 0.48
+    cluster.push(peak(x + side * rx * 0.64, z, h * y, w * rx, rz * 0.74))
+  }
+  // Detached needle islands beyond the ridgeline.
+  for (let i = 0; i < 3; i++) {
+    const r = 14 + 38 * hash(x, 30 + i)
+    const offset = (hash(x, 93 + i) - 0.5) * rx * 2
+    cluster.push(peak(x + offset, z + Math.sign(z) * (rz + 75 + i * 63), 55 + 4 * r, r, r))
+  }
+  return cluster
+})
+
+export function reachHeight(x: number, z: number) {
+  let height = islandHeight(x, z)
+  // A horizontal section through a summit is a scaled copy of its foot.
+  for (const {
+    foot,
+    summit,
+    bounds: { min, max },
+  } of peaks) {
+    if (x < min.x || x > max.x || z < min.z || z > max.z) continue
+    const dx = x - summit.x,
+      dz = z - summit.z
+    for (let i = 0; i < foot.length; i++) {
+      const a = foot[i],
+        b = foot[(i + 1) % foot.length]
+      const ax = a.x - summit.x,
+        az = a.z - summit.z
+      const bx = b.x - summit.x,
+        bz = b.z - summit.z
+      const det = ax * bz - az * bx
+      const u = (dx * bz - dz * bx) / det
+      const v = (dz * ax - dx * az) / det
+      if (u >= 0 && v >= 0 && u + v <= 1) height = Math.max(height, summit.y * (1 - u - v))
+    }
+  }
+  return height
+}
+
+// Paint the facets in bands of twilight, reflected neon and glacial ice.
+// Vertex colours bake in the two opposing lights, so the crests stay
+// luminous even when flying past the dark side of the floating islands.
+function mountains(solids: T.Box3[]) {
+  const positions: number[] = []
+  const colours: number[] = []
+  function point(v: T.Vector3, c: T.Color) {
+    positions.push(v.x, v.y, v.z)
+    colours.push(c.r, c.g, c.b)
+  }
+  function band(a: T.Vector3, b: T.Vector3, c: T.Vector3, d: T.Vector3, lo: T.Color, hi: T.Color) {
+    point(a, lo)
+    point(b, lo)
+    point(c, hi)
+    point(c, hi)
+    point(b, lo)
+    point(d, hi)
+  }
+  for (const { foot, summit, root } of peaks) {
+    const capped = summit.y > 220
+    const ice = new T.Color(0x95edff)
+    const rose = new T.Color(0xff74cf)
+    const night = new T.Color(0x191638)
+    const violet = new T.Color(0x6135bb)
+    const face = new T.Vector3()
+    const line = foot.map((p, i) => p.clone().lerp(summit, 0.54 + 0.36 * hash(root.x, i + 38)))
+    const ribs = foot.map((p, i) => p.clone().lerp(summit, 0.1 + 0.35 * hash(root.x, i + 15)))
+    const sunset = Math.sin(root.x / 450) * 0.42 + Math.sign(root.z) * 0.25
+    for (let i = 0; i < foot.length; i++) {
+      const j = (i + 1) % foot.length
+      const a = foot[i],
+        b = foot[j]
+      T.Triangle.getNormal(a, summit, b, face)
+      const light = smoothstep(-face.x + 0.25 * face.y, -0.7, 1)
+      const shade = 0.44 + 0.61 * hash(root.z, i + 84)
+      const base = night
+        .clone()
+        .lerp(violet, 0.18 * light)
+        .multiplyScalar(shade)
+      const warm = smoothstep(sunset + light, 0.52, 1.5)
+      const sun = new T.Color(0x354fba).lerp(violet, light).lerp(rose, warm * 0.8)
+      sun.multiplyScalar(shade * (0.29 + 0.68 * light))
+      const frost = ice
+        .clone()
+        .lerp(rose, warm)
+        .multiplyScalar(0.38 + 0.58 * light)
+      const c = line[i],
+        d = line[j]
+      const e = ribs[i],
+        f = ribs[j]
+      const ridge = base.clone().lerp(sun, hash(root.x, 120 + i) * 0.74)
+      band(a, b, e, f, base, ridge)
+      // Split the upper slopes into angular facets and thin bright flutes.
+      // Each highlight shares its edges with adjacent faces, even up close.
+      const notch = c.clone().lerp(d, 0.06 + 0.21 * hash(root.z, i))
+      point(e, ridge)
+      point(c, light > 0.71 ? frost : violet)
+      point(notch, sun)
+      point(notch, sun)
+      point(d, sun)
+      point(f, ridge)
+      point(e, base)
+      point(f, ridge)
+      point(notch, sun.clone().multiplyScalar(0.67))
+      point(c, capped ? frost : sun)
+      point(d, capped ? frost.clone().multiplyScalar(0.76) : sun)
+      point(summit, capped ? new T.Color(0xe9ffff).lerp(ice, 1 - light) : frost)
+      const dark = night.clone().multiplyScalar(0.75 * shade)
+      const seam = violet
+        .clone()
+        .lerp(ice, 0.2 * light)
+        .multiplyScalar(shade)
+      const p = a.clone().lerp(root, 0.13),
+        q = b.clone().lerp(root, 0.13)
+      band(a, b, p, q, base, dark)
+      const r = a.clone().lerp(root, 0.16),
+        s = b.clone().lerp(root, 0.16)
+      band(p, q, r, s, seam, violet)
+      point(r, dark)
+      point(s, dark)
+      point(root, new T.Color(0x0c142b))
+    }
+    // Slice both halves of each rock at roughly 40-unit intervals. Sample
+    // the actual footprint at the middle of each slab, including any lean.
+    for (const tip of [summit, root]) {
+      const count = Math.ceil(Math.abs(tip.y) / 40)
+      for (let i = 0; i < count; i++) {
+        const box = new T.Box3()
+        const f = (i + 0.5) / count
+        for (const p of foot) box.expandByPoint(p.clone().lerp(tip, f))
+        box.min.y = (tip.y * (tip.y < 0 ? i + 1 : i)) / count
+        box.max.y = (tip.y * (tip.y < 0 ? i : i + 1)) / count
+        solids.push(box)
+      }
+    }
+  }
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
+  const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))
+  mesh.name = 'Aurora peaks'
+  mesh.castShadow = true
+  return mesh
 }
 
 // Several rock layers, with a bright seam sandwiched between dark basalt.
@@ -363,6 +559,7 @@ function terrainSolids() {
 export function createReachTerrain() {
   const group = new T.Group()
   group.name = 'Aurora Reach'
-  group.add(landMesh(), waterway(), outcrops())
-  return { group, solids: terrainSolids() }
+  const solids = terrainSolids()
+  group.add(landMesh(), waterway(), outcrops(), mountains(solids))
+  return { group, solids }
 }

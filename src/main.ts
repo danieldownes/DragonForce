@@ -10,6 +10,7 @@ import { createWorld, type World } from './world'
 import { Mission, timeLeft, type Result } from './mission'
 import { districts, districtSpacing, reachPaths } from './reach-paths'
 import { Flight } from './flight'
+import { ReachFlight } from './reach-flight'
 import { createHud } from './hud'
 import { createEffects, audio } from './effects'
 import { createBindings } from './bindings'
@@ -27,7 +28,7 @@ const banking = element<HTMLInputElement>('bank')
 const expand = element('expand')
 const sound = element('sound')
 const keys = new Set<string>()
-const flight = new Flight()
+let flight: Flight
 let mission: Mission
 type Mode = 'loading' | 'logo' | 'title' | 'intro' | 'flying' | 'paused' | 'ending' | Result
 const labels: Partial<Record<Mode, string>> = {
@@ -37,7 +38,7 @@ const labels: Partial<Record<Mode, string>> = {
   paused: 'Mission paused',
 }
 const cityScores = createRecords()
-const reachScores = createRecords(reachPaths.length, 'dragon-force:scores:reach:v1')
+const reachScores = createRecords(reachPaths.length + 1, 'dragon-force:scores:reach:v2')
 let records = cityScores
 const menu = element('menu')
 const creditsPanel = element<HTMLDialogElement>('credits')
@@ -85,12 +86,26 @@ function setMode(next: Mode) {
     audio.title()
   }
   if (next === 'won')
-    records.record({ fuel: mission.fuel, hull: flight.hull, shots: mission.shots, rams: mission.rams })
-  status.textContent = labels[next] ?? ''
+    records.record({
+      fuel: mission.fuel,
+      hull: flight.hull,
+      shots: mission.shots,
+      rams: mission.rams,
+      boss: world.extended,
+    })
+  status.textContent = next === 'won' && world.extended ? 'Reach saved' : (labels[next] ?? '')
   element('finish').textContent =
     next === 'won' ? 'Mission time  ' + finishTime(mission.fuel) + '  ·  Hull ' + flight.hull + '%' : ''
   element('summary').textContent = ended
-    ? mission.shots + ' shot down  ·  ' + mission.rams + ' rammed  ·  ' + timeLeft(mission.fuel) + ' left'
+    ? world.extended
+      ? mission.shots +
+        mission.rams -
+        Number(next === 'won') +
+        ' / ' +
+        reachPaths.length +
+        ' patrols  ·  ' +
+        (next === 'won' ? 'Vesper defeated' : timeLeft(mission.fuel) + ' left')
+      : mission.shots + ' shot down  ·  ' + mission.rams + ' rammed  ·  ' + timeLeft(mission.fuel) + ' left'
     : ''
   startButton.disabled = false
   startButton.querySelector('span')!.textContent = ended ? 'Play again' : 'Resume'
@@ -148,7 +163,7 @@ async function start(mouse = true) {
   if (fresh)
     notify(
       world.extended
-        ? 'Defend five districts · Shoot or ram all ten dragons'
+        ? 'Fly straight ahead · Pan to dodge · F locks the cannon'
         : 'Shoot or ram all four dragons before fuel runs out',
     )
   if (mouse && !matchMedia('(pointer: coarse)').matches) {
@@ -157,7 +172,8 @@ async function start(mouse = true) {
     } catch {
       if (mode === 'flying') notify('Drag to steer · Esc to pause')
     }
-  } else if (!fresh && !mouse) notify('Arrow keys to aim · Esc to pause')
+  } else if (!fresh && !mouse)
+    notify(world.extended ? 'Arrow keys to pan · Esc to pause' : 'Arrow keys to aim · Esc to pause')
 }
 
 function toggleHelp() {
@@ -215,7 +231,14 @@ function command(code: string) {
       break
     case 'KeyF':
       const index = mission.trackNext()
-      notify('Tracking dragon ' + (index + 1) + ' · Steer to release')
+      if (index === -1) notify('No dragon in range ahead')
+      else if (index === world.flock.boss?.index) notify('Cannon locked · Vesper')
+      else
+        notify(
+          world.extended
+            ? 'Cannon locked · Dragon ' + (index + 1)
+            : 'Tracking dragon ' + (index + 1) + ' · Steer to release',
+        )
       break
     case 'Home':
       reset()
@@ -226,7 +249,7 @@ function command(code: string) {
 
 function steer(dx: number, dy: number) {
   if (mode !== 'flying' || (!dx && !dy)) return
-  if (mission.tracking !== -1) {
+  if (!world.extended && mission.tracking !== -1) {
     mission.tracking = -1
     hint.style.opacity = '0'
   }
@@ -235,12 +258,23 @@ function steer(dx: number, dy: number) {
 
 function selectLevel(reach: boolean) {
   world.selectLevel(reach)
+  flight = reach ? new ReachFlight() : new Flight()
   flight.contacts = world.flock.contacts
   mission = new Mission(flight, world.flock)
   records = reach ? reachScores : cityScores
   document.title = 'Dragon Force · ' + world.level.name
   element('ranking').textContent = world.level.name + ' · High scores'
-  element('objective-count').textContent = reach ? 'ten' : 'four'
+  element('objective').textContent = reach
+    ? 'Fly forward automatically. Pan with the mouse or arrows. Lock the cannon on dragons ahead and fire. Missed patrols lower your score. Dodge fireballs and defeat Vesper at the far end.'
+    : 'Shoot or ram all four dragons before fuel runs out. Fire when the sight turns amber. Ramming is safe, but hitting scenery damages the hull. Hovering still uses fuel. Steer to release tracking.'
+  element('score-rule').textContent = reach
+    ? 'Defeat Vesper to qualify. Most dragons down wins, then fastest time and remaining hull.'
+    : 'The five fastest victories on this device. Hull strength breaks a tie.'
+  for (const label of document.querySelectorAll<HTMLElement>('[data-reach-label]')) {
+    label.dataset.cityLabel ??= label.textContent!
+    label.textContent = reach ? label.dataset.reachLabel! : label.dataset.cityLabel
+  }
+  bindings.refresh()
   element('mission-name').textContent = reach ? districts[0] : 'Island defence'
   element<HTMLInputElement>(reach ? 'reach' : 'city').checked = true
   // Starting a mission resets effects. Browsing levels keeps the title track playing.
@@ -435,7 +469,7 @@ function registerControls() {
     }
     if (code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Home') e.preventDefault()
     if (!code || e.repeat) return
-    if (code.startsWith('Arrow') && mission.tracking !== -1) {
+    if (!world.extended && code.startsWith('Arrow') && mission.tracking !== -1) {
       mission.tracking = -1
       hint.style.opacity = '0'
     }
@@ -476,11 +510,26 @@ function updateMission(dt: number) {
         notify('Low fuel · 30 seconds left')
         audio.lowFuel()
         break
+      case 'bossArrival':
+        notify('Vesper · Lock the cannon and dodge fireballs')
+        break
+      case 'bossHit':
+        effects.burst(event.position, false)
+        audio.wall()
+        break
+      case 'fireball':
+        audio.fireball()
+        break
       case 'shot':
       case 'ram':
         lastHit = event.index
         effects.burst(event.position, true)
         audio.dragon()
+        if (world.extended) {
+          if (event.index !== world.flock.boss?.index)
+            notify('Dragon ' + (event.index + 1) + (event.kind === 'ram' ? ' rammed' : ' shot down'))
+          break
+        }
         notify(
           'Dragon ' +
             (event.index + 1) +
@@ -493,7 +542,7 @@ function updateMission(dt: number) {
     }
   }
   // A single round can take out more than one dragon in a simulation tick.
-  if (lastHit !== -1 && !world.flock.remaining && audio.dragonPlaying) {
+  if (lastHit !== -1 && mission.result === 'won' && audio.dragonPlaying) {
     fallCamera = createFallCamera(
       world.camera,
       world.flock,
@@ -509,7 +558,7 @@ async function boot() {
   renderer.shadowMap.type = T.PCFShadowMap
   world = await createWorld()
   const { camera, scene, ship, sky, jets } = world
-  hud = createHud(world, flight)
+  hud = createHud(world)
   effects = createEffects(world)
   intro = await createIntro(world)
   setupSound()
@@ -587,7 +636,8 @@ async function boot() {
         districts.length - 1,
       )
       const label = element('mission-name')
-      if (label.textContent !== districts[index]) label.textContent = districts[index]
+      const district = world.flock.boss?.active ? 'Boss encounter' : districts[index]
+      if (label.textContent !== district) label.textContent = district
     }
     renderer.render(scene, camera)
     if (!fallCamera) hud.draw(mode === 'flying', mission)

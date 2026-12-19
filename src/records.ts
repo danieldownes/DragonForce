@@ -1,6 +1,6 @@
 import { fuelRate, startFuel } from './mission'
 
-export type Score = { fuel: number; hull: number; shots: number; rams: number }
+export type Score = { fuel: number; hull: number; shots: number; rams: number; boss?: boolean }
 export function rank(scores: Score[], total = 4) {
   return scores
     .filter(
@@ -16,9 +16,11 @@ export function rank(scores: Score[], total = 4) {
         Number.isInteger(s.rams) &&
         s.shots >= 0 &&
         s.rams >= 0 &&
-        s.shots + s.rams === total,
+        (total === 4
+          ? !s.boss && s.shots + s.rams === total
+          : s.boss === true && s.shots >= 1 && s.shots + s.rams <= total),
     )
-    .sort((a, b) => b.fuel - a.fuel || b.hull - a.hull)
+    .sort((a, b) => b.shots + b.rams - a.shots - a.rams || b.fuel - a.fuel || b.hull - a.hull)
     .slice(0, 5)
 }
 

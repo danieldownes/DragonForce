@@ -58,8 +58,9 @@ export function createFallCamera(
   const forward = dragon.getWorldDirection(new Vector3())
   // The pivot sits ahead of the centre of the body. A local Z roll leaves
   // the forward axis unchanged, so the camera can keep the horizon level.
-  const centre = forward.clone().multiplyScalar(-2.5)
-  const originalDistance = distance(camera)
+  const scale = dragon.scale.x
+  const centre = forward.clone().multiplyScalar(-2.5 * scale)
+  const originalDistance = distance(camera) * scale
   const view = chooseView(
     flock.previewFall(index),
     forward,
@@ -77,7 +78,7 @@ export function createFallCamera(
       // Keep a little movement if the body comes to rest on a roof.
       const push = reducedMotion ? 1 : 1 - 0.15 * MathUtils.smoothstep(elapsed, 0, 4.5)
       focus.copy(dragon.position).add(centre)
-      offset.copy(view).multiplyScalar((push * distance(camera)) / originalDistance)
+      offset.copy(view).multiplyScalar((push * distance(camera) * scale) / originalDistance)
       // Also protect against obstructions between samples or after a resize.
       const hit = flock.contacts.flightContact(dragon.position, offset, 'camera')
       camera.position.copy(dragon.position).addScaledVector(offset, hit?.fraction ?? 1)

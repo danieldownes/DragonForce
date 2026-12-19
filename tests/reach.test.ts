@@ -52,9 +52,12 @@ test('the river corridor and north ring are flyable, while the spans and ground 
   }
 })
 
-test('a four-dragon score cannot qualify on Aurora Reach or vice versa', () => {
+test('Aurora Reach requires the boss and ranks patrols before remaining fuel', () => {
   const city = { fuel: 100, hull: 90, shots: 3, rams: 1 }
-  const reach = { ...city, shots: 9 }
-  assert.deepEqual(rank([city, reach]), [city])
-  assert.deepEqual(rank([city, reach], reachPaths.length), [reach])
+  const reach = { ...city, boss: true }
+  const clear = { ...reach, shots: 10, fuel: 12 }
+  const missed = { ...reach, shots: 1, rams: 0, fuel: 300 }
+  const entries = [city, missed, reach, clear]
+  assert.deepEqual(rank(entries), [city])
+  assert.deepEqual(rank(entries, reachPaths.length + 1), [clear, reach, missed])
 })
