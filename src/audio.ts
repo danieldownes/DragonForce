@@ -2,6 +2,7 @@ import { fuelRate } from './mission'
 import { jump as jumpAt } from './sequence'
 
 type Sound =
+  | 'engine'
   | 'pulse'
   | 'roar'
   | 'ricochet'
@@ -23,7 +24,7 @@ const introCues = [
 export class FlightAudio {
   private context?: AudioContext
   private gain?: GainNode
-  private engine?: OscillatorNode
+  private engine?: AudioBufferSourceNode
   private samples = new Map<Sound, Promise<AudioBuffer | null>>()
   private playing = new Map<string, AudioScheduledSourceNode>()
   private pending = new Set<Sound>()
@@ -40,10 +41,14 @@ export class FlightAudio {
     this.gain = context.createGain()
     this.gain.gain.value = 0
     this.gain.connect(context.destination)
-    this.engine = context.createOscillator()
-    this.engine.type = 'triangle'
-    this.engine.connect(this.gain)
-    this.engine.start()
+    const engine = (this.engine = context.createBufferSource())
+    engine.loop = true
+    engine.connect(this.gain)
+    void this.sample('engine').then((buffer) => {
+      if (!buffer) return
+      engine.buffer = buffer
+      engine.start()
+    })
     for (const name of ['pulse', 'roar', 'ricochet', 'crash'] as const) void this.sample(name)
     for (const cue of introCues) void this.sample(cue.name)
     this.enabled = true
@@ -156,8 +161,8 @@ export class FlightAudio {
   update(flying: boolean, speed: number) {
     if (!this.enabled) return
     const t = this.context!.currentTime
-    this.gain!.gain.setTargetAtTime(flying ? 0.024 + speed * 0.00055 : 0, t, 0.07)
-    this.engine!.frequency.setTargetAtTime(48 + speed * 0.72, t, 0.08)
+    this.gain!.gain.setTargetAtTime(flying ? 0.058 + speed * 0.00118 : 0, t, 0.13)
+    this.engine!.playbackRate.setTargetAtTime(0.65 + speed * 0.0048, t, 0.13)
   }
   private tone(from: number, to: number, length: number, volume: number, name = 'tone') {
     if (!this.enabled) return

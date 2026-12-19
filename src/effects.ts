@@ -2,6 +2,7 @@ import * as T from 'three'
 import { glowTexture, type World } from './world'
 import { type Mission } from './mission'
 import { FlightAudio } from './audio'
+import engine from '../assets/audio/engine.wav?url'
 import pulse from '../assets/original/sounds/pulse.wav?url'
 import roar from '../assets/original/sounds/dragon_hit_die1.wav?url'
 import ricochet from '../assets/original/sounds/bullet_hit.wav?url'
@@ -82,5 +83,5 @@ export function createEffects({ scene, bolt, camera }: World) {
   return { burst, update, clear }
 }
 
-const sounds = { pulse, roar, ricochet, crash, music, startup, navigation, jump, victory, defeat }
+const sounds = { engine, pulse, roar, ricochet, crash, music, startup, navigation, jump, victory, defeat }
 export const audio = new FlightAudio(sounds)

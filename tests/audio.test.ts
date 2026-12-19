@@ -6,18 +6,43 @@ import { FlightAudio } from '../src/audio.ts'
 // Drive ended explicitly so a stopped voice can report back after its replacement starts.
 function setup(t: TestContext, decodeFails = false) {
   t.mock.method(globalThis, 'fetch', async () => new Response())
-  const param = { cancelScheduledValues() {}, setValueAtTime() {}, exponentialRampToValueAtTime() {} }
+  function parameter() {
+    return {
+      value: 0,
+      cancelScheduledValues() {},
+      setValueAtTime(value: number) {
+        this.value = value
+      },
+      setTargetAtTime(value: number) {
+        this.value = value
+      },
+      exponentialRampToValueAtTime() {},
+    }
+  }
+  const gain = parameter()
+  const rate = parameter()
   const connect = (output: unknown) => output
   const sources: { onended: () => void }[] = []
   function source() {
-    const node = { connect, frequency: param, start() {}, stop() {}, onended() {} }
+    const node = {
+      connect,
+      frequency: parameter(),
+      playbackRate: rate,
+      loop: false,
+      started: false,
+      start() {
+        this.started = true
+      },
+      stop() {},
+      onended() {},
+    }
     sources.push(node)
     return node
   }
   const context = {
     state: 'running',
     currentTime: 0,
-    createGain: () => ({ connect, gain: param }),
+    createGain: () => ({ connect, gain }),
     createOscillator: source,
     createBufferSource: source,
     async decodeAudioData() {
@@ -33,8 +58,24 @@ function setup(t: TestContext, decodeFails = false) {
   }
   const audio = new FlightAudio({} as ConstructorParameters<typeof FlightAudio>[0])
   audio.init(context as unknown as AudioContext)
-  return { audio, context, sources }
+  return { audio, context, sources, gain, rate }
 }
+
+test('the sampled engine loops in flight, rises with speed and fades out on pause', async (t) => {
+  const { audio, sources, gain, rate } = setup(t)
+  await setImmediate()
+  assert.equal(sources.length, 1)
+  assert.partialDeepStrictEqual(sources[0], { loop: true, started: true, buffer: { duration: 4.5 } })
+  assert.equal(gain.value, 0)
+  audio.update(true, 0)
+  const idle = { volume: gain.value, pitch: rate.value }
+  assert.ok(idle.volume > 0)
+  audio.update(true, 110)
+  assert.ok(rate.value > idle.pitch && gain.value > idle.volume)
+  audio.update(false, 0)
+  assert.equal(gain.value, 0)
+  assert.equal(sources.length, 1)
+})
 
 test('sound starts enabled and the latest death cry stays active from request through playback', async (t) => {
   const { audio, sources } = setup(t)
