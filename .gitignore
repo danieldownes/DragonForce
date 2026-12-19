@@ -22,5 +22,6 @@ WS_FTP.LOG
 # Local snapshot exports and tools
 /restored/
 __pycache__/
+.venv/
 node_modules/
 dist/

@@ -2,6 +2,10 @@
 legacy/** -text
 third-party/examples/** -text
 assets/original/** -text
+assets/converted/**/*.json text eol=lf
+*.glb binary
+docs/migration/*.jpg binary
+tools/converters/requirements.txt text eol=lf
 docs/images/** binary
 *.md text eol=lf
 *.csv text eol=lf
