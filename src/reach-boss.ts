@@ -44,6 +44,7 @@ export class ReachBoss {
   private muzzle!: T.Object3D
   private elapsed = 0
   private nextShot = 1.2
+  private readonly anchor = new T.Vector3()
   private readonly next = new T.Vector3()
   private readonly last = new T.Vector3()
   private readonly target = new T.Vector3()
@@ -98,17 +99,21 @@ export class ReachBoss {
     const t = this.elapsed
     const position = this.dragon.position
     this.last.copy(position)
+    // Let short dodges move the sight across Vesper. Ease after the pilot
+    // on longer pans to keep the fight in view near the corridor edges.
+    if (first) this.anchor.copy(p)
+    this.anchor.lerp(p, 1 - Math.exp(-2.6 * dt))
     // Dive into view over the eastern cliffs rather than materialising
     // directly in front of the player as they cross the last bridge.
     const dive = 460 * (1 - T.MathUtils.smoothstep(t, 0, 1.2))
     position.set(
-      Math.max(halfLength + 80, p.x + 224 + 20 * Math.sin(t * 0.69)),
-      153 + Math.sin(t * 1.44) * 39 + (p.y - 153) * 0.78 + dive,
-      Math.sin(t * 0.93) * 85 + p.z * 0.78,
+      Math.max(halfLength + 80, p.x + 224),
+      this.anchor.y + 7 * Math.sin(t * 0.56) + dive,
+      this.anchor.z + 14 * Math.sin(t * 0.44),
     )
     this.velocity.subVectors(position, this.last).multiplyScalar(first ? 0 : 1 / dt)
     this.dragon.lookAt(p)
-    this.dragon.rotateZ(0.17 * Math.cos(t * 0.93))
+    this.dragon.rotateZ(0.05 * Math.cos(t * 0.44))
     this.muzzle.getWorldPosition(this.mouth)
 
     // Commit to a point before launch so a last-second dodge works.

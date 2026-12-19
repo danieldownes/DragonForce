@@ -13,7 +13,7 @@ const loader = new GLTFLoader().register(() => ({
   name: 'skip-image-decoding',
   loadTexture: async () => new Texture(),
 }))
-const bytes = readFileSync(new URL('../assets/converted/models/dragon/dragon.glb', import.meta.url))
+const bytes = readFileSync(new URL('../assets/dragons/draconian.glb', import.meta.url))
 const model = await loader.parseAsync(new Uint8Array(bytes).buffer, '')
 const { flock, spawn, heading, pitch } = createReach(model)
 const idle = { thrust: false, brake: false, horizontal: 0, vertical: 0 }
@@ -109,6 +109,31 @@ test('Vesper telegraphs fireballs, damages a stationary target and resets on rep
   assert.equal(boss.health, boss.maxHealth)
   assert.equal(flock.dragons[boss.index].visible, false)
   assert.equal(flight.hull, 100)
+})
+
+test('manual fire can beat Vesper with a small mouse dodge for each fireball', () => {
+  const flight = launch()
+  const mission = new Mission(flight, flock)
+  const boss = flock.boss!
+  mission.reset(new Vector3(2080, 152, 0), heading, pitch)
+  let dodgeAt = -1
+  let dx = 50
+  let rounds = 0
+  for (let i = 0; i < 20 * 60 && !mission.result; i++) {
+    if (i === dodgeAt) {
+      flight.steer(dx, 0)
+      dx = -dx
+    }
+    // Hold Space without locking. Allow 200 ms to react to each launch.
+    mission.update(tick, idle, boss.active)
+    for (const event of mission.events) {
+      if (event.kind === 'fireball') dodgeAt = i + 12
+      if (event.kind === 'fire') rounds++
+    }
+  }
+  assert.equal(mission.tracking, -1)
+  assert.equal(mission.result, 'won')
+  assert.ok(boss.maxHealth / rounds >= 2 / 3)
 })
 
 test('a single pass can skip every patrol, dodge and beat the boss on the original fuel limit', () => {
