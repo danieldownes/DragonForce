@@ -6,7 +6,7 @@ In the original game, a single spacecraft reaches an asteroid city under attack.
 
 ## Play the Three.js prototype
 
-**Shoot or ram all four dragons before your fuel runs out.** Phase 5 brings the 2004 island defence mission to Three.js. Each dragon follows its original route until it takes a hit. The ship has 100% hull and 425 fuel at pilot handover, enough for about 2 minutes 22 seconds.
+**Shoot or ram all four dragons before your fuel runs out.** Each dragon follows its original route until it takes a hit. The ship has 100% hull and 425 fuel at pilot handover, enough for about 2 minutes 22 seconds.
 
 From this directory, using Node.js 24 and pnpm 11, run
 
@@ -15,7 +15,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite in a WebGL 2 browser. Select **Start mission**, steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
+Open the local URL printed by Vite in a WebGL 2 browser. Select **Start mission** to watch Voyager launch, jump through hyperspace and arrive at the island. Choose **Skip intro** or press **Space** on the logo, menu or during the flight sequence to take control immediately. Both routes start with the same fuel and dragon positions.
+
+Use **Classic art** to switch to the original 2004 screens. **M** turns on music and sound effects. **High scores** lists your five fastest victories in this browser. See [the intro and menu guide](docs/migration/intro.md) for the original sequence, artwork and credits.
+
+Steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
 
 Press **F** to track a dragon and **P** to reveal the routes. Click or hold **Space** to fire. The sight turns amber when a shot looks likely to connect. You can also fly straight into a dragon without losing hull. Buildings and the ground still cause damage. **R** levels the ship, **Home** restarts the mission and **Esc** pauses. Open **Controls** with **K** to change keys and sensitivity.
 

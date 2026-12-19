@@ -1,6 +1,6 @@
 # Flying with the island as the horizon
 
-[Start the Three.js prototype](../../README.md#play-the-threejs-prototype) and select **Start mission**. Point the nose by moving the mouse. If the browser leaves the pointer visible, hold the left button and drag. Press **Enter** from the start screen for keyboard flight without capturing the mouse. On touchscreens, drag to steer and hold the on-screen thrust or brake button.
+[Start the Three.js prototype](../../README.md#play-the-threejs-prototype) and select **Start mission** to watch the [launch sequence](intro.md). Choose **Skip intro** to fly immediately. Point the nose by moving the mouse. If the browser leaves the pointer visible, hold the left button and drag. Press **Space** from the menu for keyboard flight without capturing the mouse. On touchscreens, drag to steer and hold the on-screen thrust or brake button.
 
 For a first pass, stay in a hover and press **P** to see the routes. Press **F** to turn towards the first dragon. Wait for its cyan marker to come into view, then hold **W** to close the distance. Tracking turns the ship and leaves thrust and obstacle avoidance to you.
 
@@ -8,7 +8,7 @@ For a first pass, stay in a hover and press **P** to see the routes. Press **F**
 
 **Shoot or ram all four dragons.** A single hit takes a dragon down. The count changes immediately, its marker and route disappear, and its body tumbles until it hits the city or falls away into space. You win on the fourth hit if you still have hull and fuel. Choose **Play again** after a win or loss to start a fresh mission.
 
-**Fuel lasts about 2 minutes 22 seconds.** The original [fuel gauge](../../legacy/game/Meshes%20and%20Matrices.cpp#L2375) subtracts the game clock from 500. The [arrival sequence](../../legacy/game/Meshes%20and%20Matrices.cpp#L2965-L2977) unlocks the controls at 75. This version skips the sequence and starts you with **425**. The original [clock](../../legacy/game/Meshes%20and%20Matrices.cpp#L3151) advances by 0.05 per rendered frame. The port assumes 60 updates per second, so 8,500 playable ticks consume 3 fuel units per second regardless of display refresh rate. Hovering, boosting and firing all burn fuel at the same rate. The start screen and pause menu use none. A warning appears with 30 seconds left.
+**Fuel lasts about 2 minutes 22 seconds.** The original [fuel gauge](../../legacy/game/Meshes%20and%20Matrices.cpp#L2375) subtracts the game clock from 500. The [arrival sequence](../../legacy/game/Meshes%20and%20Matrices.cpp#L2965-L2977) unlocks the controls at 75. Watching or skipping the sequence leaves you with **425**. The original [clock](../../legacy/game/Meshes%20and%20Matrices.cpp#L3151) advances by 0.05 per rendered frame. The port assumes 60 updates per second, so 8,500 playable ticks consume 3 fuel units per second regardless of display refresh rate. Hovering, boosting and firing all burn fuel at the same rate. The start screen and pause menu use none. A warning appears with 30 seconds left.
 
 **Line up a shot.** The sight turns amber when the dragon’s current velocity suggests a hit. A turn can still take it out of the line of fire. The blue arc tracks the cannon’s cycle. The [original cannon](../../legacy/game/Meshes%20and%20Matrices.cpp#L2170-L2238) launches one round at a time in the direction the ship faces. Each tick adds 0.1 times the squared tick number to the distance travelled. An unobstructed shot covers 2,214 units in 40 ticks, then the weapon resets for one tick. A shot can hit several dragons in line, but a city collision stops the round.
 
@@ -28,9 +28,9 @@ For a first pass, stay in a hover and press **P** to see the routes. Press **F**
 | View | C | Switch between chase and first-person views while keeping direction and speed. |
 | Fire | Left click or Space | Hold Space for repeat fire. With mouse capture, holding the left button also repeats. Without capture, click once to shoot or drag to steer. |
 | Restart | Home | Restore hull, fuel, all four dragons and the initial approach. |
-| Sound | M | Toggle engine and weapon sounds, collisions, dragon cries and mission cues. Sound starts off. |
+| Sound | M | Toggle music, engine and weapon sounds, collisions, dragon cries and mission cues. Sound starts off. |
 | Controls | K | Pause to adjust sensitivity, invert vertical aim, change keys or turn off banking. |
-| Pause | Esc | Release the mouse and clear held controls. Losing focus or mouse capture also pauses flight. |
+| Pause | Esc | Release the mouse and clear held controls. Losing focus or mouse capture also pauses flight. Choose **Main menu** to abandon a paused mission. |
 
 To reassign an action, select its key in **Controls** and press a letter, number, Home or Space. K and M stay reserved. Choosing an assigned key swaps the two actions. **Reset keys** restores the defaults. Settings last until the page reloads.
 
@@ -45,7 +45,7 @@ The [flight simulation](../../src/flight.ts) sweeps the original player collisio
 ## What changed from the 2004 game
 
 - The [original controls](../../legacy/game/Meshes%20and%20Matrices.cpp#L2734-L2792) split pitch, yaw and roll across six keys. The camera now stays upright relative to the island’s +Y axis, even underneath it. The ship banks up to 18° and levels its wings after a turn. Pitch stays within ±75°. Mouse sensitivity starts at 0.12° per captured pixel. Arrow keys turn at 90°/s.
-- The [starting view](../../src/flight.ts) is closer to the island at `[318, 176, 393]`. It skips the original departure and arrival sequences. The ship uses the original combat scale of 0.04. The star maps have a new planet and nebula backdrop.
+- The [starting view](../../src/flight.ts) is closer to the island at `[318, 176, 393]`. The new arrival camera settles into that same chase view after the station departure and hyperspace jump. The ship uses the original combat scale of 0.04. The star maps have a new planet and nebula backdrop.
 - The [dragons](../../src/dragons.ts) follow all 36 original cubic Bézier segments. Their timing assumes 60 original updates per second, advancing the segment parameter by 0.3 per second. The models are displayed at 1.6 times their original scale for visibility. Each uses the recovered wing animation with a staggered start and a softened loop transition. The route coordinates remain unchanged.
 - The [mission simulation](../../src/mission.ts) gives fuel and hull loss priority over a simultaneous fourth hit, matching the [original outcome checks](../../legacy/game/Meshes%20and%20Matrices.cpp#L2390-L2421). New guidance includes an amber sight, route display, optional tracking and a little lead for ramming. The [audio effects](../../src/effects.ts) use the recovered pulse, wall impact, collision and dragon cry samples with generated engine and mission tones.
 

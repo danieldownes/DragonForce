@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · Intro and menus
+
+Restored the [studio logo, title, launch, hyperspace and arrival](docs/migration/intro.md) with optional instant play. Added modern artwork alongside the 2004 originals, restored sound cues and credited the four students on screen. The menu includes controls, credits and a local table of the five fastest victories.
+
 ## 19 December 2026 · Island defence mission
 
 Restored the [shoot-or-ram objective and fuel limit](docs/migration/flight-controls.md#mission-rules). Added the original cannon model, four recovered sound effects, falling dragons, a fuel gauge and a mission summary with separate shooting and ramming totals. The simulation runs at 60 updates per second. The playable countdown starts after the 75 fuel units spent on departure in the original game.
