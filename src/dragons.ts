@@ -154,7 +154,7 @@ export function createDragons(gltf: GLTF) {
     return true
   }
 
-  function advanceFall(dragon: THREE.Group, fall: Fall, dt: number) {
+  function advanceFall(dragon: THREE.Group, fall: Fall, dt: number, keepVisible: boolean) {
     // Sweep each short chord of the parabola, even on a long frame.
     while (dt > 0 && !fall.stopped) {
       const h = Math.min(dt, 1 / legacyHz)
@@ -166,7 +166,7 @@ export function createDragons(gltf: GLTF) {
       dragon.position.addScaledVector(delta, hit ?? 1)
       dragon.rotateZ(rollRate * h * (hit ?? 1))
       fall.velocity.y += gravity * h
-      if (dragon.position.y < fallLimit) dragon.visible = false
+      if (!keepVisible && dragon.position.y < fallLimit) dragon.visible = false
       if (hit !== null || !dragon.visible) {
         fall.velocity.set(0, 0, 0)
         fall.stopped = true
@@ -175,7 +175,22 @@ export function createDragons(gltf: GLTF) {
     }
   }
 
-  function update(dt: number) {
+  // Scout the camera's sight lines with the same gravity and collision
+  // sweep as the live fall. Never move the actual dragon during preview.
+  function previewFall(index: number) {
+    const probe = new THREE.Group()
+    probe.position.copy(dragons[index].position)
+    const fall = { velocity: velocity(index), stopped: false }
+    const points = [probe.position.clone()]
+    // Five seconds covers the full cry. Playback still determines the cut.
+    for (let i = 0; i < 5 * legacyHz && !fall.stopped; i++) {
+      advanceFall(probe, fall, 1 / legacyHz, true)
+      points.push(probe.position.clone())
+    }
+    return points
+  }
+
+  function update(dt: number, followed?: THREE.Group) {
     elapsed += dt
     const t = elapsed * segmentRate
     for (let i = 0; i < dragons.length; i++) {
@@ -183,7 +198,7 @@ export function createDragons(gltf: GLTF) {
       const dragon = dragons[i]
       const fall = falls.get(i)
       if (fall) {
-        advanceFall(dragon, fall, dt)
+        advanceFall(dragon, fall, dt, dragon === followed)
         continue
       }
       sample(route, t, dragon.position)
@@ -228,6 +243,7 @@ export function createDragons(gltf: GLTF) {
     reset,
     isAlive,
     down,
+    previewFall,
     velocity,
     get remaining() {
       return dragons.length - falls.size

@@ -2,6 +2,7 @@ import './style.css'
 import './menu.css'
 import './screens.css'
 import { createIntro, flightFov } from './intro'
+import { createFallCamera } from './fall-camera'
 import { duration, credits } from './sequence'
 import { createRecords, finishTime } from './records'
 import * as T from 'three'
@@ -39,6 +40,7 @@ const menu = element('menu')
 const creditsPanel = element<HTMLDialogElement>('credits')
 const leaderboard = element<HTMLDialogElement>('leaderboard')
 let intro: Awaited<ReturnType<typeof createIntro>>
+let fallCamera: ReturnType<typeof createFallCamera> | undefined
 let cinematicTime = 0
 let introMouse = true
 let mode: Mode = 'loading'
@@ -98,6 +100,7 @@ function setMode(next: Mode) {
 
 function reset() {
   mission.reset(spawn, heading, pitch)
+  fallCamera = undefined
   damageFlash = elapsed = 0
   element('impact').style.opacity = '0'
   hint.style.opacity = '0'
@@ -421,6 +424,7 @@ function updateMission(dt: number) {
     },
     mouseFiring || keys.has('Space'),
   )
+  let lastHit = -1
   for (const event of mission.events) {
     switch (event.kind) {
       case 'fire':
@@ -441,6 +445,7 @@ function updateMission(dt: number) {
         break
       case 'shot':
       case 'ram':
+        lastHit = event.index
         effects.burst(event.position, true)
         audio.dragon()
         notify(
@@ -453,6 +458,15 @@ function updateMission(dt: number) {
         )
         break
     }
+  }
+  // A single round can take out more than one dragon in a simulation tick.
+  if (lastHit !== -1 && !world.flock.remaining && audio.dragonPlaying) {
+    fallCamera = createFallCamera(
+      world.camera,
+      world.flock,
+      lastHit,
+      matchMedia('(prefers-reduced-motion: reduce)').matches,
+    )
   }
 }
 
@@ -511,7 +525,7 @@ async function boot() {
       // The last hit fixes the score. Let the dragon fall and the sparks
       // fade without advancing flight, combat or fuel during its cry.
       if (mode === 'flying') updateMission(dt)
-      else flock.update(dt)
+      else flock.update(dt, fallCamera?.dragon)
       if (mission.result) {
         if (!audio.dragonPlaying) {
           setMode(mission.result)
@@ -520,7 +534,11 @@ async function boot() {
         if (mode !== 'ending') setMode('ending')
       }
     }
-    flight.pose(ship, camera, cockpit)
+    if (fallCamera) {
+      // Keep Voyager out of the shot, especially after a close-range ram.
+      ship.visible = false
+      fallCamera.update(dt)
+    } else flight.pose(ship, camera, cockpit)
     if (mode === 'flying' || mode === 'ending') effects.update(dt, mission)
     if (!banking.checked) ship.rotation.z = 0
     sky.position.copy(camera.position)
@@ -529,7 +547,7 @@ async function boot() {
     element('impact').style.opacity = String(damageFlash)
     audio.update(mode === 'flying', flight.speed)
     renderer.render(scene, camera)
-    hud.draw(mode === 'flying')
+    if (!fallCamera) hud.draw(mode === 'flying')
   })
 }
 

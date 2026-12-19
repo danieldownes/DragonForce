@@ -13,14 +13,14 @@
   position: absolute;
   inset: 0;
 }
-body:not([data-mode='flying'], [data-mode='paused'], [data-mode='ending'])
+body:not([data-mode='flying'], [data-mode='paused'])
   :is(.telemetry, #instruments, #radar-label, .identity, #help, #notice, #impact),
 body:is([data-mode='logo'], [data-mode='title'], [data-mode='intro'], [data-mode='ending']) #launch,
-[data-mode='ending'] :is(#art, #help),
+[data-mode='ending'] #art,
 [data-mode='loading'] header {
   display: none;
 }
-body:not([data-mode='flying'], [data-mode='paused'], [data-mode='ending']) header {
+body:not([data-mode='flying'], [data-mode='paused']) header {
   justify-content: flex-end;
 }
 header {
