@@ -1,5 +1,9 @@
 # Dragon Force history
 
+## 19 December 2026 · Asset conversion
+
+Converted the game meshes, development variants and reference samples to [standalone GLBs](docs/migration/models.md). Exported the four dragon paths, city collisions and editor drafts to [JSON](docs/migration/level-data.md). Added conversion tools, regression tests and a [mouse flight proposal](docs/migration/flight-controls.md).
+
 ## 19 December 2026 · Archive reconstruction
 
 The local repository brings together the surviving game, editor, original assets and documentation. The [commit index](docs/history/commits.md) lists the recovered revisions. The [reconstruction notes](docs/history/reconstruction.md) explain how to compare backups and restore individual layouts.

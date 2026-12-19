@@ -6,6 +6,10 @@ A single spacecraft reaches an asteroid city under attack. The pilot must shoot 
 
 [Review the commits](docs/history/commits.md) · [Read the original report](docs/original/project-report.md) · [Explore the team credits](docs/history/team.md) · [Restore a snapshot](docs/history/reconstruction.md#restoring-a-directory-layout)
 
+## Converted assets
+
+The [GLB model guide](docs/migration/models.md) shows the converted city, spacecraft and dragon and links to all ten game models. The [level data guide](docs/migration/level-data.md) covers flight paths, collision boxes and placement. The [flight controls proposal](docs/migration/flight-controls.md) describes mouse aiming and island-relative levelling for a future prototype.
+
 ![Dragon Force title artwork from the project report](docs/images/title.png)
 
 ## The student team
