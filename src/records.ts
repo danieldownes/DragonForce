@@ -1,8 +1,7 @@
 import { fuelRate, startFuel } from './mission'
 
 export type Score = { fuel: number; hull: number; shots: number; rams: number }
-const key = 'dragon-force:scores:v1'
-export function rank(scores: Score[]) {
+export function rank(scores: Score[], total = 4) {
   return scores
     .filter(
       (s) =>
@@ -17,7 +16,7 @@ export function rank(scores: Score[]) {
         Number.isInteger(s.rams) &&
         s.shots >= 0 &&
         s.rams >= 0 &&
-        s.shots + s.rams === 4,
+        s.shots + s.rams === total,
     )
     .sort((a, b) => b.fuel - a.fuel || b.hull - a.hull)
     .slice(0, 5)
@@ -29,17 +28,17 @@ export function finishTime(fuel: number) {
 }
 
 // Keep the table usable for this page even if local storage is unavailable.
-export function createRecords() {
+export function createRecords(total = 4, key = 'dragon-force:scores:v1') {
   let entries: Score[] = []
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '[]')
-    if (Array.isArray(saved)) entries = rank(saved)
+    if (Array.isArray(saved)) entries = rank(saved, total)
   } catch {
     /* Storage is optional. */
   }
   return {
     record(score: Score) {
-      entries = rank([...entries, score])
+      entries = rank([...entries, score], total)
       try {
         localStorage.setItem(key, JSON.stringify(entries))
       } catch {

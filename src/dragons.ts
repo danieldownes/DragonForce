@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import flights from '../assets/converted/data/flight-paths.json' with { type: 'json' }
-import { cityContact } from './collision'
+import { islandContacts } from './collision'
 
 // Keep the original per-segment timing at the equivalent of 60 updates/s.
 const legacyHz = 60
@@ -13,7 +13,7 @@ const rollRate = 7 * segmentRate
 const fallLimit = -450 // Below the lowest tip of the island.
 const visualScale = flights.legacy.dragonScale * 1.6
 const lookAhead = flights.legacy.lookAheadParameters[1]
-const routes = flights.paths.map((path) =>
+const originalRoutes = flights.paths.map((path) =>
   path.segments.map((points) => {
     const [a, b, c, d] = points.map((p) => new THREE.Vector3().fromArray(p))
     return new THREE.CubicBezierCurve3(a, b, c, d)
@@ -35,7 +35,7 @@ function sample(route: Route, t: number, out: THREE.Vector3) {
   return route[(index + route.length) % route.length].getPoint(t - index, out)
 }
 
-function makePaths() {
+function makePaths(routes: Route[]) {
   const paths = new THREE.Group()
   paths.name = 'Flight paths'
   paths.visible = false
@@ -84,15 +84,15 @@ function wingbeat(source: THREE.AnimationClip) {
   return clip
 }
 
-export function createDragons(gltf: GLTF) {
+export function createDragons(gltf: GLTF, routes: Route[] = originalRoutes, contacts = islandContacts) {
   const group = new THREE.Group()
   group.name = 'Dragons'
-  const paths = makePaths()
+  const paths = makePaths(routes)
   const clip = wingbeat(gltf.animations[0])
   const dragons: THREE.Group[] = []
   const mixers = routes.map((_, index) => {
     const dragon = new THREE.Group()
-    dragon.name = flights.paths[index].id
+    dragon.name = routes === originalRoutes ? flights.paths[index].id : 'patrol-' + (index + 1)
     const model = clone(gltf.scene)
     model.scale.setScalar(visualScale)
     model.position.fromArray(flights.legacy.localOffsetBeforeScale).multiplyScalar(visualScale)
@@ -162,7 +162,7 @@ export function createDragons(gltf: GLTF) {
       // ddPysVelocity3 adds gravity before moving. The extra 1/60 term
       // reproduces its tick positions while allowing fractional updates.
       delta.y += 0.5 * gravity * h * (h + 1 / legacyHz)
-      const hit = cityContact(dragon.position, delta, 'fallingDragon')
+      const hit = contacts.cityContact(dragon.position, delta, 'fallingDragon')
       dragon.position.addScaledVector(delta, hit ?? 1)
       dragon.rotateZ(rollRate * h * (hit ?? 1))
       fall.velocity.y += gravity * h
@@ -244,6 +244,7 @@ export function createDragons(gltf: GLTF) {
     isAlive,
     down,
     previewFall,
+    contacts,
     velocity,
     get remaining() {
       return dragons.length - falls.size

@@ -1,8 +1,7 @@
 import { Box3, Vector3 } from 'three'
 import city from '../assets/converted/data/city-collisions.json' with { type: 'json' }
 
-// The world-space boxes already account for city placement. Some solids
-// extend beyond the old partition bounds, so sweep all of them.
+// Use the actual world-space boxes. Several extend past the old partition bounds.
 const solids = city.partitions.flatMap((partition) =>
   partition.boxes
     .filter((box) => box.role === 'solid')
@@ -10,16 +9,9 @@ const solids = city.partitions.flatMap((partition) =>
 )
 const extents = city.legacy.actorHalfExtents
 
-function expandedCity(actor: 'player' | 'missile' | 'fallingDragon') {
+function expandedCity(boxes: Box3[], actor: 'player' | 'missile' | 'fallingDragon') {
   const half = new Vector3().fromArray(extents[actor])
-  return solids.map((box) => box.clone().expandByVector(half))
-}
-
-const obstacles = {
-  camera: solids.map((box) => box.clone().expandByScalar(0.5)),
-  player: expandedCity('player'),
-  missile: expandedCity('missile'),
-  fallingDragon: expandedCity('fallingDragon'),
+  return boxes.map((box) => box.clone().expandByVector(half))
 }
 
 function expandedDragon(actor: 'player' | 'missile') {
@@ -65,18 +57,54 @@ function firstContact(start: Vector3, delta: Vector3, boxes: Box3[], includeTouc
   return normalAxis ? { fraction: nearest, axis: normalAxis } : null
 }
 
-export function flightContact(start: Vector3, delta: Vector3, actor: 'player' | 'camera') {
-  return firstContact(start, delta, obstacles[actor], false)
+// The long level uses local slices so a ground check near one district
+// doesn't scan buildings and terrain at the other end of the island.
+function sweeper(boxes: Box3[], includeTouch: boolean) {
+  const bands = new Map<number, Box3[]>()
+  const band = (x: number) => Math.floor(x / 128)
+  for (const box of boxes) {
+    for (let i = band(box.min.x); i <= band(box.max.x); i++) {
+      if (!bands.has(i)) bands.set(i, [])
+      bands.get(i)!.push(box)
+    }
+  }
+  return (start: Vector3, delta: Vector3) => {
+    const a = band(start.x),
+      b = band(start.x + delta.x)
+    // Very long sight lines are cheaper to test once against the full list.
+    if (Math.abs(b - a) >= bands.size / 2) return firstContact(start, delta, boxes, includeTouch)
+    let closest = null
+    for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+      const candidates = bands.get(i)
+      if (!candidates) continue
+      const hit = firstContact(start, delta, candidates, includeTouch)
+      if (hit && (!closest || hit.fraction < closest.fraction)) closest = hit
+    }
+    return closest
+  }
 }
 
-/** First contact along start + t * delta, including either endpoint. */
-export function cityContact(
-  start: Vector3,
-  delta: Vector3,
-  actor: 'fallingDragon' | 'missile',
-): number | null {
-  return firstContact(start, delta, obstacles[actor], true)?.fraction ?? null
+export function createContacts(boxes: Box3[]) {
+  const obstacles = {
+    camera: sweeper(
+      boxes.map((box) => box.clone().expandByScalar(0.5)),
+      false,
+    ),
+    player: sweeper(expandedCity(boxes, 'player'), false),
+    missile: sweeper(expandedCity(boxes, 'missile'), true),
+    fallingDragon: sweeper(expandedCity(boxes, 'fallingDragon'), true),
+  }
+  return {
+    flightContact(start: Vector3, delta: Vector3, actor: 'player' | 'camera') {
+      return obstacles[actor](start, delta)
+    },
+    cityContact(start: Vector3, delta: Vector3, actor: 'fallingDragon' | 'missile') {
+      return obstacles[actor](start, delta)?.fraction ?? null
+    },
+  }
 }
+export const islandContacts = createContacts(solids)
+export const { flightContact, cityContact } = islandContacts
 
 const relativeStart = new Vector3()
 const relativeDelta = new Vector3()

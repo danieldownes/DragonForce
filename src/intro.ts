@@ -2,7 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import tunnelUrl from '../assets/converted/models/hspace.glb?url'
 import { type World, glowTexture } from './world'
-import { CHASE_DISTANCE, CHASE_HEIGHT, heading, pitch, spawn } from './flight'
+import { CHASE_DISTANCE, CHASE_HEIGHT } from './flight'
 import { createDeparture } from './departure'
 import { jump, duration, arrival, credits, sequenceAt } from './sequence'
 
@@ -49,7 +49,7 @@ function makeJump(tunnel: T.Group) {
 }
 
 export async function createIntro(world: World) {
-  const { ship, scene, camera, sky, flock, island, jets } = world
+  const { ship, scene, camera, sky, jets } = world
   const [launch, warp] = await Promise.all([createDeparture(world), new GLTFLoader().loadAsync(tunnelUrl)])
   const vortex = makeJump(warp.scene)
   scene.add(launch.group, vortex.group)
@@ -76,11 +76,16 @@ export async function createIntro(world: World) {
   }
 
   function approach(seconds: number) {
+    const { spawn, heading, pitch } = world.level
     const t = seconds - arrival
     const u = T.MathUtils.smoothstep(seconds, arrival, duration)
     const distance = (1 - t / (duration - arrival)) ** 2
     const yaw = heading + 0.3 * (1 - u)
-    ship.position.copy(spawn).multiplyScalar(1 + 1.45 * distance)
+    ship.position.copy(spawn)
+    if (world.extended) {
+      ship.position.x -= 750 * distance
+      ship.position.y += 175 * distance
+    } else ship.position.multiplyScalar(1 + 1.45 * distance)
     ship.rotation.set(pitch, yaw, 0, 'YXZ')
     camera.rotation.set(pitch, yaw, 0, 'YXZ')
     const side = Math.min(18, camera.aspect * 22)
@@ -89,7 +94,7 @@ export async function createIntro(world: World) {
     // Start five seconds before each path's starting point so the dragons
     // reach their mission positions on the handover frame.
     const time = seconds - duration
-    flock.update(time - routeTime)
+    world.flock.update(time - routeTime)
     routeTime = time
   }
 
@@ -97,7 +102,7 @@ export async function createIntro(world: World) {
     const state = sequenceAt(seconds)
     const station = state.scene === 'cockpit' || state.scene === 'launch'
     const city = state.scene === 'arrival'
-    island.visible = flock.group.visible = city
+    world.island.visible = world.flock.group.visible = city
     sky.visible = state.scene !== 'jump'
     launch.group.visible = station
     vortex.group.visible = state.scene === 'jump'
@@ -126,7 +131,7 @@ export async function createIntro(world: World) {
 
   function restore() {
     launch.group.visible = vortex.group.visible = false
-    island.visible = flock.group.visible = sky.visible = ship.visible = true
+    world.island.visible = world.flock.group.visible = sky.visible = ship.visible = true
     ship.scale.setScalar(1)
     camera.fov = flightFov(camera.aspect)
     camera.updateProjectionMatrix()

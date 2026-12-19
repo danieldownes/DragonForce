@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
-import { cityContact, dragonContact } from './collision'
+import { dragonContact } from './collision'
 import type { createDragons } from './dragons'
 import type { Flight, FlightInput } from './flight'
 
@@ -134,7 +134,7 @@ export class Mission {
       bolt.age++
       this.delta.copy(bolt.direction).multiplyScalar(0.1 * bolt.age ** 2)
       this.end.addVectors(bolt.position, this.delta)
-      const wall = cityContact(bolt.position, this.delta, 'missile')
+      const wall = this.ship.contacts.cityContact(bolt.position, this.delta, 'missile')
       this.checkDragons('missile', bolt.position, this.end, wall ?? 1)
       bolt.position.addScaledVector(this.delta, wall ?? 1)
       if (wall !== null) {
@@ -196,7 +196,7 @@ export class Mission {
     const { ship, flock } = this
     this.forward(this.delta).multiplyScalar(range)
     this.end.addVectors(ship.position, this.delta)
-    let fraction = cityContact(ship.position, this.delta, 'missile') ?? 1
+    let fraction = this.ship.contacts.cityContact(ship.position, this.delta, 'missile') ?? 1
     let onTarget = false
     for (let i = 0; i < flock.dragons.length; i++) {
       if (!flock.isAlive(i)) continue

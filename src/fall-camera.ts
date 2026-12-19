@@ -1,5 +1,5 @@
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { flightContact } from './collision'
+import type { flightContact } from './collision'
 import type { createDragons } from './dragons'
 
 // Frame the whole wingspan even when the dragon rolls onto its side.
@@ -9,7 +9,13 @@ function distance(camera: PerspectiveCamera) {
   return 12.5 / Math.sin(halfAngle)
 }
 
-function chooseView(points: Vector3[], forward: Vector3, centre: Vector3, range: number) {
+function chooseView(
+  points: Vector3[],
+  forward: Vector3,
+  centre: Vector3,
+  range: number,
+  cast: typeof flightContact,
+) {
   // Prefer a three-quarter profile with the city behind the dragon.
   const heading = Math.atan2(forward.x, forward.z)
   const side = forward.z * points[0].x - forward.x * points[0].z >= 0 ? 1 : -1
@@ -28,7 +34,7 @@ function chooseView(points: Vector3[], forward: Vector3, centre: Vector3, range:
       offset.copy(centre).addScaledVector(direction, range)
       let room = 1
       for (const point of points) {
-        const hit = flightContact(point, offset, 'camera')
+        const hit = cast(point, offset, 'camera')
         if (hit) room = Math.min(room, hit.fraction)
         if (room <= mostRoom) break
       }
@@ -44,7 +50,7 @@ function chooseView(points: Vector3[], forward: Vector3, centre: Vector3, range:
 
 export function createFallCamera(
   camera: PerspectiveCamera,
-  flock: Pick<ReturnType<typeof createDragons>, 'dragons' | 'previewFall'>,
+  flock: Pick<ReturnType<typeof createDragons>, 'dragons' | 'previewFall' | 'contacts'>,
   index: number,
   reducedMotion: boolean,
 ) {
@@ -54,7 +60,13 @@ export function createFallCamera(
   // the forward axis unchanged, so the camera can keep the horizon level.
   const centre = forward.clone().multiplyScalar(-2.5)
   const originalDistance = distance(camera)
-  const view = chooseView(flock.previewFall(index), forward, centre, originalDistance * 1.2)
+  const view = chooseView(
+    flock.previewFall(index),
+    forward,
+    centre,
+    originalDistance * 1.2,
+    flock.contacts.flightContact,
+  )
   const focus = new Vector3()
   const offset = new Vector3()
   let elapsed = 0
@@ -67,7 +79,7 @@ export function createFallCamera(
       focus.copy(dragon.position).add(centre)
       offset.copy(view).multiplyScalar((push * distance(camera)) / originalDistance)
       // Also protect against obstructions between samples or after a resize.
-      const hit = flightContact(dragon.position, offset, 'camera')
+      const hit = flock.contacts.flightContact(dragon.position, offset, 'camera')
       camera.position.copy(dragon.position).addScaledVector(offset, hit?.fraction ?? 1)
       camera.lookAt(focus)
     },

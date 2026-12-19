@@ -35,6 +35,10 @@
       <div id="menu" role="group" aria-label="Main menu">
         <h1 id="wordmark"><span>Dragon</span> <span>Force</span></h1>
         <h2>Main menu</h2>
+        <div id="levels" role="radiogroup" aria-label="Choose level">
+          <label><input type="radio" id="city" name="level" checked/><span>01</span> Island City</label>
+          <label><input type="radio" id="reach" name="level"/><span>02</span> Aurora Reach</label>
+        </div>
         <button id="watch">
           <svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor" /></svg>
           Start mission <kbd>Enter</kbd>
@@ -102,7 +106,7 @@
         <img src="/src/dragon.svg" width="60" height="60" alt="" />
         <div>
           <h1>Dragon Force</h1>
-          <div class="mode">Island defence</div>
+          <div class="mode" id="mission-name">Island defence</div>
         </div>
       </div>
       <nav aria-label="Flight options">
@@ -185,7 +189,7 @@
     <dialog id="leaderboard" aria-labelledby="ranking">
       <h2 id="ranking">High scores</h2>
       <p>The five fastest victories on this device. Hull strength breaks a tie.</p>
-      <p id="no-times">Save the city to record your first time.</p>
+      <p id="no-times">Complete this mission to record your first time.</p>
       <table id="times" hidden>
         <thead>
           <tr>
@@ -216,7 +220,7 @@
         </button>
       </div>
       <p>
-        Shoot or ram all four dragons before fuel runs out. Fire when the sight turns amber. Ramming is safe,
+        Shoot or ram all <span id="objective-count">four</span> dragons before fuel runs out. Fire when the sight turns amber. Ramming is safe,
         but hitting scenery damages the hull. Hovering still uses fuel. Steer to release tracking.
       </p>
       <div class="bindings">

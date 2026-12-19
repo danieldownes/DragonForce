@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createDragons } from './dragons'
+import { heading, pitch, spawn } from './flight'
+import { createReach } from './reach'
 import city from '../assets/converted/data/city-collisions.json' with { type: 'json' }
 import islandUrl from '../assets/converted/models/city/the_city.glb?url'
 import playerUrl from '../assets/converted/models/sc20.glb?url'
@@ -90,6 +92,8 @@ function lights(scene: T.Scene) {
   const rim = new T.DirectionalLight(0x82caff, 1.3)
   rim.position.set(-380, 200, 240)
   scene.add(sun, rim)
+  scene.add(sun.target)
+  return sun
 }
 
 export async function createWorld() {
@@ -115,7 +119,7 @@ export async function createWorld() {
   }
   island.scene.updateMatrixWorld()
   skyMaterials(sky.scene)
-  lights(scene)
+  const sun = lights(scene)
   const bolt = cannon.scene
   bolt.visible = false
   bolt.traverse((o) => {
@@ -123,7 +127,48 @@ export async function createWorld() {
     Object.assign(o.material, { transparent: true, blending: T.AdditiveBlending, depthWrite: false })
   })
   scene.add(sky.scene, island.scene, ship, flock.group, bolt)
-  return { scene, camera, ship, flock, island: island.scene, jets, sky: sky.scene, bolt }
+  const cityLevel = { island: island.scene, flock, spawn, heading, pitch, name: 'Island City' }
+  let reach: ReturnType<typeof createReach> | undefined
+  let level = cityLevel
+  function selectLevel(extended: boolean) {
+    const next = extended ? (reach ??= createReach(dragon)) : cityLevel
+    if (level === next) return
+    scene.remove(level.island, level.flock.group)
+    level = next
+    scene.add(level.island, level.flock.group)
+    scene.fog = extended ? new T.FogExp2(0x182442, 0.00046) : null
+    sun.position.x = 510
+    sun.target.position.x = 0
+  }
+  function followLight() {
+    if (level === cityLevel) return
+    // Keep the high-resolution local shadow area around the pilot.
+    const x = Math.round(camera.position.x / 100) * 100
+    sun.position.x = x + 510
+    sun.target.position.x = x
+  }
+  return {
+    scene,
+    camera,
+    ship,
+    jets,
+    sky: sky.scene,
+    bolt,
+    selectLevel,
+    followLight,
+    get level() {
+      return level
+    },
+    get extended() {
+      return level !== cityLevel
+    },
+    get flock() {
+      return level.flock
+    },
+    get island() {
+      return level.island
+    },
+  }
 }
 
 export type World = Awaited<ReturnType<typeof createWorld>>

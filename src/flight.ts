@@ -1,5 +1,5 @@
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three'
-import { flightContact, type Axis } from './collision'
+import { islandContacts, type Axis } from './collision'
 
 export const CHASE_DISTANCE = 23
 export const CHASE_HEIGHT = 5.5
@@ -26,6 +26,7 @@ export interface FlightInput {
 }
 
 export class Flight {
+  contacts = islandContacts
   readonly position = new Vector3()
   speed = 0
   yaw = 0
@@ -129,7 +130,7 @@ export class Flight {
     this.direction.set(-Math.sin(yaw) * flat, Math.sin(pitch), -Math.cos(yaw) * flat)
     this.delta.copy(this.direction).multiplyScalar(distance)
 
-    const hit = flightContact(this.position, this.delta, 'player')
+    const hit = this.contacts.flightContact(this.position, this.delta, 'player')
     if (!hit) {
       this.position.add(this.delta)
       return
@@ -170,7 +171,11 @@ export class Flight {
         const flat = Math.cos(pitch)
         this.delta.set(-Math.sin(yaw) * flat, Math.sin(pitch), -Math.cos(yaw) * flat)
         if (this.delta[axis] * sign < 0.01) continue
-        const obstacle = flightContact(this.position, this.delta.multiplyScalar(BOOST_SPEED), 'player')
+        const obstacle = this.contacts.flightContact(
+          this.position,
+          this.delta.multiplyScalar(BOOST_SPEED),
+          'player',
+        )
         const clearance = obstacle?.fraction ?? 1
         if (clearance > best) {
           best = clearance
@@ -199,7 +204,7 @@ export class Flight {
     // Keep the same sight line in both views. Retract immediately before a
     // wall, then extend gradually once there is space behind the player.
     this.delta.set(0, CHASE_HEIGHT, CHASE_DISTANCE).applyQuaternion(camera.quaternion)
-    const hit = flightContact(this.position, this.delta, 'camera')
+    const hit = this.contacts.flightContact(this.position, this.delta, 'camera')
     if (hit) this.chaseFraction = Math.min(this.chaseFraction, hit.fraction)
     camera.position.addScaledVector(this.delta, this.chaseFraction)
     ship.visible = this.chaseFraction * CHASE_DISTANCE > 8

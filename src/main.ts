@@ -8,7 +8,8 @@ import { createRecords, finishTime } from './records'
 import * as T from 'three'
 import { createWorld, type World } from './world'
 import { Mission, timeLeft, type Result } from './mission'
-import { Flight, heading, pitch, spawn } from './flight'
+import { districts, districtSpacing, reachPaths } from './reach-paths'
+import { Flight } from './flight'
 import { createHud } from './hud'
 import { createEffects, audio } from './effects'
 import { createBindings } from './bindings'
@@ -35,7 +36,9 @@ const labels: Partial<Record<Mode, string>> = {
   wreck: 'Hull breached',
   paused: 'Mission paused',
 }
-const records = createRecords()
+const cityScores = createRecords()
+const reachScores = createRecords(reachPaths.length, 'dragon-force:scores:reach:v1')
+let records = cityScores
 const menu = element('menu')
 const creditsPanel = element<HTMLDialogElement>('credits')
 const leaderboard = element<HTMLDialogElement>('leaderboard')
@@ -99,6 +102,7 @@ function setMode(next: Mode) {
 }
 
 function reset() {
+  const { spawn, heading, pitch } = world.level
   mission.reset(spawn, heading, pitch)
   fallCamera = undefined
   damageFlash = elapsed = 0
@@ -141,7 +145,12 @@ async function start(mouse = true) {
   setMode('flying')
   canvas.focus({ preventScroll: true })
   element('drag-tip').hidden = !mouse
-  if (fresh) notify('Shoot or ram all four dragons before fuel runs out')
+  if (fresh)
+    notify(
+      world.extended
+        ? 'Defend five districts · Shoot or ram all ten dragons'
+        : 'Shoot or ram all four dragons before fuel runs out',
+    )
   if (mouse && !matchMedia('(pointer: coarse)').matches) {
     try {
       await canvas.requestPointerLock()
@@ -224,7 +233,31 @@ function steer(dx: number, dy: number) {
   flight.steer(dx * sensitivity.valueAsNumber, dy * sensitivity.valueAsNumber * (invert.checked ? -1 : 1))
 }
 
+function selectLevel(reach: boolean) {
+  world.selectLevel(reach)
+  flight.contacts = world.flock.contacts
+  mission = new Mission(flight, world.flock)
+  records = reach ? reachScores : cityScores
+  document.title = 'Dragon Force · ' + world.level.name
+  element('ranking').textContent = world.level.name + ' · High scores'
+  element('objective-count').textContent = reach ? 'ten' : 'four'
+  element('mission-name').textContent = reach ? districts[0] : 'Island defence'
+  element<HTMLInputElement>(reach ? 'reach' : 'city').checked = true
+  // Starting a mission resets effects. Browsing levels keeps the title track playing.
+  const { spawn, heading, pitch } = world.level
+  mission.reset(spawn, heading, pitch)
+}
+
 function registerMenu() {
+  for (const id of ['city', 'reach']) {
+    element(id).onchange = () => {
+      selectLevel(id === 'reach')
+      const url = new URL(location.href)
+      if (world.extended) url.searchParams.set('level', 'reach')
+      else url.searchParams.delete('level')
+      history.replaceState(null, '', url)
+    }
+  }
   const art = element('art')
   art.onclick = () => {
     const classic = document.body.toggleAttribute('data-classic')
@@ -475,13 +508,12 @@ async function boot() {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   world = await createWorld()
-  const { camera, scene, ship, flock, sky, jets } = world
-  mission = new Mission(flight, flock)
-  hud = createHud(world, flight, mission)
+  const { camera, scene, ship, sky, jets } = world
+  hud = createHud(world, flight)
   effects = createEffects(world)
   intro = await createIntro(world)
   setupSound()
-  reset()
+  selectLevel(new URLSearchParams(location.search).get('level') === 'reach')
   registerControls()
   registerMenu()
   function size() {
@@ -514,6 +546,7 @@ async function boot() {
       } else {
         intro.update(cinematicTime)
         audio.intro(cinematicTime)
+        world.followLight()
         renderer.render(scene, camera)
         return
       }
@@ -525,7 +558,7 @@ async function boot() {
       // The last hit fixes the score. Let the dragon fall and the sparks
       // fade without advancing flight, combat or fuel during its cry.
       if (mode === 'flying') updateMission(dt)
-      else flock.update(dt, fallCamera?.dragon)
+      else world.flock.update(dt, fallCamera?.dragon)
       if (mission.result) {
         if (!audio.dragonPlaying) {
           setMode(mission.result)
@@ -546,8 +579,18 @@ async function boot() {
     damageFlash = Math.max(0, damageFlash - dt * 1.7)
     element('impact').style.opacity = String(damageFlash)
     audio.update(mode === 'flying', flight.speed)
+    world.followLight()
+    if (world.extended) {
+      const index = T.MathUtils.clamp(
+        Math.round(flight.position.x / districtSpacing) + 2,
+        0,
+        districts.length - 1,
+      )
+      const label = element('mission-name')
+      if (label.textContent !== districts[index]) label.textContent = districts[index]
+    }
     renderer.render(scene, camera)
-    if (!fallCamera) hud.draw(mode === 'flying')
+    if (!fallCamera) hud.draw(mode === 'flying', mission)
   })
 }
 

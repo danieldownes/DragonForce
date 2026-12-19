@@ -2,6 +2,7 @@ import { MathUtils, Vector3 } from 'three'
 import type { Flight } from './flight'
 import { startFuel, timeLeft, fuelRate, type Mission } from './mission'
 import type { World } from './world'
+import { districtSpacing, halfLength } from './reach-paths'
 
 const ice = '#81f6ff'
 const gold = '#ffbb5c'
@@ -10,8 +11,8 @@ const point = new Vector3()
 const offset = new Vector3()
 const wrap = (a: number) => MathUtils.euclideanModulo(a + 180, 360) - 180
 
-export function createHud(world: World, flight: Flight, mission: Mission) {
-  const { camera, flock } = world
+export function createHud(world: World, flight: Flight) {
+  const { camera } = world
   const canvas = document.querySelector<HTMLCanvasElement>('#instruments')!
   const ctx = canvas.getContext('2d')!
   const radarLabel = document.querySelector<HTMLElement>('#radar-label')!
@@ -85,7 +86,7 @@ export function createHud(world: World, flight: Flight, mission: Mission) {
     ctx.restore()
   }
 
-  function radar() {
+  function radar(tracked: number) {
     if (stale) {
       const bounds = radarLabel.getBoundingClientRect()
       targetX = bounds.x + bounds.width / 2
@@ -109,10 +110,11 @@ export function createHud(world: World, flight: Flight, mission: Mission) {
     ctx.moveTo(0, 0)
     ctx.arc(0, 0, radius, -Math.PI / 2 - 0.69, -Math.PI / 2 + 0.69)
     ctx.fill()
-    const range = Math.max(410, flight.position.length() * 1.12)
-    function blip(v: Vector3, island: boolean) {
+    const range = world.extended ? 920 : Math.max(410, flight.position.length() * 1.12)
+    function blip(v: Vector3, island: boolean, locked = false) {
       offset.subVectors(v, flight.position)
-      const k = radius / Math.max(range, Math.hypot(offset.x, offset.z) * 1.08)
+      const distance = Math.hypot(offset.x, offset.z)
+      const k = radius / Math.max(range, distance * 1.08)
       const x = (offset.x * cos - offset.z * sin) * k
       const y = (offset.z * cos + offset.x * sin) * k
       if (island) {
@@ -130,16 +132,36 @@ export function createHud(world: World, flight: Flight, mission: Mission) {
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(Math.PI / 4)
-      ctx.fillStyle = gold
-      ctx.shadowColor = gold
-      ctx.shadowBlur = 6
-      ctx.fillRect(-2.7, -2.7, 5.4, 5.4)
+      const distant = world.extended && distance > range && !locked
+      ctx.fillStyle = ctx.shadowColor = locked ? ice : gold
+      ctx.shadowBlur = distant ? 0 : 6
+      if (distant) ctx.globalAlpha = 0.6
+      const size = distant ? 1.6 : 2.7
+      ctx.fillRect(-size, -size, size * 2, size * 2)
       ctx.restore()
     }
-    blip(world.island.position, true)
-    flock.dragons.forEach((dragon, i) => {
-      if (flock.isAlive(i)) blip(dragon.position, false)
+    if (world.extended) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(0, 0, radius, 0, tau)
+      ctx.clip()
+      ctx.rotate(flight.viewYaw)
+      ctx.scale(radius / range, radius / range)
+      ctx.translate(-flight.position.x, -flight.position.z)
+      ctx.fillStyle = '#558b993b'
+      ctx.fillRect(-halfLength, -330, 2 * halfLength, 660)
+      ctx.strokeStyle = '#9cd3e583'
+      ctx.lineWidth = 10
+      ctx.strokeRect(-halfLength, -330, 2 * halfLength, 660)
+      ctx.fillStyle = '#6ae5ff88'
+      for (let i = -2; i <= 2; i++)
+        for (const z of [-175, 175]) ctx.fillRect(i * districtSpacing - 215, z - 70, 430, 140)
+      ctx.restore()
+    } else blip(world.island.position, true)
+    world.flock.dragons.forEach((dragon, i) => {
+      if (world.flock.isAlive(i) && i !== tracked) blip(dragon.position, false)
     })
+    if (world.flock.isAlive(tracked)) blip(world.flock.dragons[tracked].position, false, true)
     ctx.fillStyle = ice
     ctx.beginPath()
     ctx.moveTo(0, -8)
@@ -154,12 +176,13 @@ export function createHud(world: World, flight: Flight, mission: Mission) {
     ctx.save()
     ctx.font = '600 15px "Barlow Condensed"'
     ctx.textAlign = 'center'
-    flock.dragons.forEach((dragon, i) => {
-      if (!flock.isAlive(i)) return
+    world.flock.dragons.forEach((dragon, i) => {
+      if (!world.flock.isAlive(i)) return
       const locked = i === tracked
       point.copy(dragon.position).project(camera)
       if (Math.abs(point.x) > 0.97 || Math.abs(point.y) > 0.94 || point.z > 1 || point.z < -1) return
       const range = flight.position.distanceTo(dragon.position)
+      if (world.extended && range > 1100 && !locked) return
       const x = ((1 + point.x) * w) / 2
       const y = ((1 - point.y) * h) / 2 - Math.min(h * 0.23, Math.max(14, (9 * h) / range))
       ctx.strokeStyle = locked ? ice : gold
@@ -177,7 +200,7 @@ export function createHud(world: World, flight: Flight, mission: Mission) {
     ctx.restore()
   }
 
-  function draw(flying: boolean) {
+  function draw(flying: boolean, mission: Mission) {
     ctx.clearRect(0, 0, w, h)
     ctx.shadowColor = '#020916'
     ctx.shadowBlur = 5
@@ -212,12 +235,12 @@ export function createHud(world: World, flight: Flight, mission: Mission) {
     ctx.restore()
     markers(mission.tracking)
     compass()
-    radar()
+    radar(mission.tracking)
     const velocity = String(Math.round(flight.speed))
     const height = String(Math.round(flight.position.y))
     if (speed.textContent !== velocity) speed.textContent = velocity
     if (altitude.textContent !== height) altitude.textContent = height
-    const count = flock.remaining + (flock.remaining === 1 ? ' dragon' : ' dragons')
+    const count = world.flock.remaining + (world.flock.remaining === 1 ? ' dragon' : ' dragons')
     if (remaining.textContent !== count) remaining.textContent = count
     const units = String(Math.ceil(mission.fuel))
     if (fuel.textContent !== units || !fuelMeter.style.width) {
