@@ -1,0 +1,26 @@
+# Visual C++ generated files and local settings
+Debug/
+Release/
+*.obj
+*.exe
+*.pdb
+*.pch
+*.ilk
+*.idb
+*.ncb
+*.opt
+*.plg
+*.sbr
+*.bsc
+*.tmp
+*.zip
+~$*
+Thumbs.db
+WS_FTP.LOG
+.DS_Store
+
+# Local snapshot exports and tools
+/restored/
+__pycache__/
+node_modules/
+dist/
