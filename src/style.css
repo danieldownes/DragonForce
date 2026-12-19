@@ -1,0 +1,506 @@
+@import '@fontsource/orbitron/latin-900.css';
+@import '@fontsource/orbitron/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+
+:root {
+  --ice: #81f6ff;
+  --text: #effaff;
+  --dim: #aec8d9;
+  --amber: #ffbb5c;
+  --edge: clamp(22px, 3.2vw, 68px);
+  --display: Orbitron, sans-serif;
+  color: var(--text);
+  background: #050e1d;
+  color-scheme: dark;
+  font:
+    500 18px 'Barlow Condensed',
+    sans-serif;
+  user-select: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+canvas,
+.shade {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+#view {
+  touch-action: none;
+  pointer-events: auto;
+  outline: 0;
+}
+.shade {
+  background:
+    linear-gradient(#020918bd, transparent 20%, transparent 70%, #020713bd),
+    radial-gradient(ellipse at center, transparent 48%, #00091940 100%);
+}
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: 0.025em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #96d8ee48;
+  background: #0916268a;
+  border-radius: 6px;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+button:hover {
+  border-color: var(--ice);
+  background: #12354a;
+}
+button:active {
+  background: #226580;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header,
+.identity,
+nav,
+.quick,
+.quick span,
+.dialog-head,
+.checks,
+label {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  inset: clamp(20px, 4vh, 54px) var(--edge) auto;
+  justify-content: space-between;
+  pointer-events: none;
+}
+nav {
+  gap: 9px;
+  pointer-events: auto;
+}
+#help {
+  padding-inline: 16px;
+  font-size: 17px;
+}
+.on,
+[aria-pressed='true'] .off {
+  display: none;
+}
+[aria-pressed='true'] .on {
+  display: block;
+}
+.identity {
+  gap: 11px;
+  filter: drop-shadow(0 2px 6px #0009);
+}
+.identity img {
+  width: clamp(40px, 4vw, 64px);
+  height: auto;
+}
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--display);
+}
+h1 {
+  font-size: clamp(17px, 1.6vw, 31px);
+  letter-spacing: 0.015em;
+  transform: skewX(-12deg);
+  text-transform: uppercase;
+}
+.mode {
+  color: var(--ice);
+  font-size: 14px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  margin-top: 3px;
+}
+#launch {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 6.8vh, 90px);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+#status,
+#notice {
+  text-align: center;
+  text-shadow: 0 2px 6px #000;
+  font-size: 21px;
+}
+#status:empty {
+  display: none;
+}
+#notice {
+  position: absolute;
+  top: max(64px, 14%);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ice);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+#fly,
+#continue {
+  background: var(--ice);
+  color: #041724;
+  border: none;
+  padding: 0 30px;
+  height: 52px;
+  min-width: 214px;
+  font: 900 15px var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 2px;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+#fly:hover,
+#continue:hover,
+#fly:focus-visible,
+#continue:focus-visible {
+  background: white;
+}
+#fly svg {
+  width: 22px;
+  height: 22px;
+  transform: rotate(45deg);
+}
+.quick {
+  gap: 20px;
+  font-size: 17px;
+  text-shadow: 0 2px 5px black;
+}
+.quick span {
+  gap: 7px;
+}
+#flight-tips {
+  position: absolute;
+  bottom: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#flight-tips,
+#drag-tip[hidden] {
+  display: none;
+}
+@media (pointer: fine) and (min-width: 900px) and (min-height: 560px) {
+  [data-mode='flying'] #flight-tips {
+    display: flex;
+  }
+}
+kbd {
+  font: 600 15px 'Barlow Condensed';
+  border-radius: 4px;
+  border: 1px solid #9cb8ccaf;
+  line-height: 20px;
+  min-width: 22px;
+  text-align: center;
+  background: #0e203a99;
+}
+.telemetry,
+#radar-label {
+  position: absolute;
+  bottom: clamp(24px, 5vh, 70px);
+  pointer-events: none;
+  text-shadow: 0 1px 6px #000;
+}
+.telemetry {
+  left: var(--edge);
+  min-width: clamp(144px, 12vw, 225px);
+  color: var(--dim);
+}
+.unit {
+  font-size: 21px;
+}
+#speed {
+  font: 600 clamp(36px, 3.3vw, 56px) var(--display);
+  color: white;
+  margin-right: 4px;
+}
+#meter {
+  height: 8px;
+  margin: 7px 0 10px;
+  transform: skew(-15deg);
+  background: linear-gradient(90deg, var(--health) var(--hull), #a4c3d14d 0);
+  mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent 0 5%);
+}
+.unit {
+  margin-bottom: 10px;
+}
+#impact {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 38%, #ff3b0db5);
+  opacity: 0;
+}
+.height,
+#radar-label {
+  text-transform: uppercase;
+  font-size: 15px;
+  letter-spacing: 0.11em;
+}
+.height b {
+  color: var(--text);
+  padding-left: 10px;
+  font: 600 15px var(--display);
+  letter-spacing: 0;
+}
+#radar-label {
+  right: var(--edge);
+  width: var(--diameter, 150px);
+  text-align: center;
+}
+#radar-label i {
+  display: inline-block;
+  margin: 0 10px 2px 0;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--amber);
+}
+dialog {
+  width: min(520px, 94vw);
+  max-height: 94dvh;
+  background: #091626f7;
+  color: var(--text);
+  border: 1px solid #407384;
+  border-radius: 12px;
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 30px 100px #0009;
+}
+dialog::backdrop {
+  background: #030b18ac;
+  backdrop-filter: blur(7px);
+}
+.dialog-head,
+.checks {
+  justify-content: space-between;
+}
+h2 {
+  font-size: 23px;
+}
+dialog p {
+  color: var(--dim);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.bindings {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 26px;
+}
+.bindings div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid #284151;
+  padding: 5px 0;
+}
+.bindings b {
+  font-weight: 600;
+  color: var(--ice);
+}
+.bindings button,
+#defaults {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ice);
+  height: 29px;
+}
+.bindings button[aria-pressed='true'] {
+  border-color: var(--ice);
+  background: #164262;
+}
+#input-note {
+  color: var(--dim);
+}
+label {
+  gap: 9px;
+}
+input {
+  accent-color: var(--ice);
+  min-width: 0;
+}
+input[type='range'] {
+  flex: 1;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.checks {
+  margin-block: 17px 23px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#continue {
+  width: 100%;
+  font-size: 13px;
+  height: 46px;
+}
+#touch,
+[data-mode='flying'] #launch,
+[data-mode='loading'] #fly,
+[data-mode='loading'] .quick,
+[data-mode='loading'] .telemetry,
+[data-mode='loading'] #radar-label {
+  display: none;
+}
+[data-mode='loading'] #launch {
+  bottom: 45%;
+  white-space: normal;
+  width: min(80vw, 500px);
+}
+@media (max-width: 760px), (max-height: 560px) {
+  :root {
+    --edge: 16px;
+  }
+  header {
+    top: 15px;
+  }
+  .identity {
+    gap: 6px;
+  }
+  .identity img {
+    width: 33px;
+  }
+  h1 {
+    font-size: 15px;
+  }
+  .mode {
+    font-size: 11px;
+  }
+  #help {
+    padding: 0 6px;
+  }
+  #help span {
+    display: none;
+  }
+  button {
+    min-width: 36px;
+    height: 36px;
+    padding-inline: 7px;
+  }
+  nav {
+    gap: 5px;
+  }
+  #launch {
+    bottom: 20px;
+    gap: 9px;
+  }
+  #fly {
+    min-width: 172px;
+    padding: 0 14px;
+    font-size: 13px;
+    height: 43px;
+  }
+  .quick {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .telemetry {
+    min-width: 95px;
+  }
+  #speed {
+    font-size: 24px;
+  }
+  #meter {
+    height: 7px;
+    margin: 4px 0;
+  }
+  .height,
+  #radar-label,
+  .height b {
+    font-size: 12px;
+  }
+  .height b {
+    padding: 0;
+  }
+  .bindings {
+    font-size: 15px;
+    gap: 0 12px;
+  }
+  dialog {
+    font-size: 16px;
+  }
+}
+@media (max-width: 530px) {
+  body:not([data-mode='flying']) :is(.telemetry, #radar-label) {
+    bottom: 142px;
+  }
+  #launch {
+    bottom: 35px;
+  }
+  #expand {
+    display: none;
+  }
+  .bindings {
+    grid-template-columns: 1fr;
+  }
+  .bindings div {
+    padding: 4px 0;
+  }
+}
+@media (pointer: coarse) {
+  .quick,
+  .bindings,
+  #input-note,
+  #defaults {
+    display: none;
+  }
+  [data-mode='flying'] #touch {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    bottom: 16px;
+    inset-inline: 16px;
+    touch-action: none;
+  }
+  [data-mode='flying'] #touch button {
+    flex: 1;
+    height: 46px;
+    padding-inline: 2px;
+  }
+  [data-mode='flying'] :is(.telemetry, #radar-label) {
+    bottom: 82px;
+  }
+}

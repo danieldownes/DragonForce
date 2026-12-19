@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050e1d" />
+    <title>Dragon Force · Free flight</title>
+    <link rel="icon" type="image/svg+xml" href="/src/dragon.svg" />
+  </head>
+  <body data-mode="loading">
+    <canvas id="view" tabindex="-1" aria-label="Flight over the asteroid city"></canvas>
+    <div class="shade"></div>
+    <div id="impact"></div>
+    <canvas id="instruments" aria-hidden="true"></canvas>
+    <header>
+      <div class="identity">
+        <img src="/src/dragon.svg" width="60" height="60" alt="" />
+        <div>
+          <h1>Dragon Force</h1>
+          <div class="mode" id="mode">Free flight</div>
+        </div>
+      </div>
+      <nav aria-label="Flight options">
+        <button id="help" title="Flight controls (K)" aria-label="Flight controls">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8" />
+          </svg>
+          <span>Controls</span>
+        </button>
+        <button id="sound" title="Enable sound (M)" aria-label="Enable sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="off" d="m16.5 10 5 5m0-5-5 5" />
+            <path class="on" d="M16 8q4 4 0 8m3-11q6 7 0 14" />
+          </svg>
+        </button>
+        <button id="expand" title="Full screen" aria-label="Full screen">
+          <svg viewBox="0 0 24 24">
+            <path class="off" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+            <path class="on" d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <div id="notice" role="status"></div>
+    <div id="launch">
+      <div id="status" role="status">Loading island…</div>
+      <button id="fly" disabled>
+        <svg viewBox="0 0 24 24"><path d="m4 19 8-15 8 15-8-4z" fill="currentColor" /></svg>
+        <span>Start flight</span>
+      </button>
+      <div class="quick">
+        <span><kbd data-shortcut="KeyW">W</kbd> Thrust</span
+        ><span><kbd data-shortcut="KeyS">S</kbd> Brake</span
+        ><span
+          ><svg viewBox="0 0 20 24">
+            <rect x="3" y="2" width="14" height="20" rx="7" />
+            <path d="M10 6v4" />
+          </svg>
+          Steer</span
+        >
+      </div>
+    </div>
+    <div id="flight-tips" class="quick">
+      <span id="drag-tip">Drag to steer</span>
+      <span><kbd data-shortcut="KeyF">F</kbd> Track dragon</span>
+      <span><kbd data-shortcut="KeyP">P</kbd> Paths</span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </div>
+    <div class="telemetry">
+      <div class="unit"><span id="speed">0</span> u/s</div>
+      <div class="height">Hull <b id="hull">100%</b></div>
+      <div id="meter"></div>
+      <div class="height">Altitude <b id="height">0</b> u</div>
+    </div>
+    <div id="radar-label"><i></i>4 dragons</div>
+    <div id="touch">
+      <button data-key="KeyS">Brake</button><button data-key="KeyW">Thrust</button>
+      <button data-key="KeyF">Track</button><button data-key="KeyP">Paths</button
+      ><button data-key="Space">Fire</button>
+    </div>
+    <dialog id="controls">
+      <div class="dialog-head">
+        <h2>Flight controls</h2>
+        <button id="close" title="Close" aria-label="Close controls">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <p>
+        Release thrust to hover. Steer to stop tracking a dragon. Impacts cost hull strength and bounce the
+        ship clear.
+      </p>
+      <div class="bindings">
+        <div>Steer <b>Mouse / Arrows</b></div>
+        <div>
+          Boost <b>Shift + <span data-shortcut="KeyW">W</span></b>
+        </div>
+        <div>Thrust <button data-shortcut="KeyW">W</button></div>
+        <div>Brake <button data-shortcut="KeyS">S</button></div>
+        <div>Next dragon <button data-shortcut="KeyF">F</button></div>
+        <div>Show paths <button data-shortcut="KeyP">P</button></div>
+        <div>Camera <button data-shortcut="KeyC">C</button></div>
+        <div>Level nose <button data-shortcut="KeyR">R</button></div>
+        <div>Return to start <button data-shortcut="Home">Home</button></div>
+        <div>
+          Fire <b>Click / <button data-shortcut="Space">Space</button></b>
+        </div>
+        <div>Controls <b>K</b></div>
+        <div>Pause <b>Esc</b></div>
+        <div>Sound <b>M</b></div>
+        <div>Keyboard start <b>Enter</b></div>
+      </div>
+      <div class="checks">
+        <span id="input-note" role="status">Select a key to change it.</span
+        ><button id="defaults">Reset keys</button>
+      </div>
+      <label
+        >Mouse sensitivity
+        <input type="range" id="sensitivity" min="0.3" max="2" step="0.1" value="1" /><output
+          id="sensitivity-text"
+          >1.0×</output
+        ></label
+      >
+      <div class="checks">
+        <label><input type="checkbox" id="invert" />Invert vertical aim</label
+        ><label><input type="checkbox" id="bank" checked />Bank in turns</label>
+      </div>
+      <button id="continue">Back to flight deck</button>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

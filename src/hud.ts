@@ -1,0 +1,206 @@
+import { MathUtils, Vector3 } from 'three'
+import type { Flight } from './flight'
+import type { World } from './world'
+
+const ice = '#81f6ff'
+const gold = '#ffbb5c'
+const tau = 2 * Math.PI
+const point = new Vector3()
+const offset = new Vector3()
+const wrap = (a: number) => MathUtils.euclideanModulo(a + 180, 360) - 180
+
+export function createHud(world: World, flight: Flight) {
+  const { camera, flock } = world
+  const canvas = document.querySelector<HTMLCanvasElement>('#instruments')!
+  const ctx = canvas.getContext('2d')!
+  const radarLabel = document.querySelector<HTMLElement>('#radar-label')!
+  const speed = document.querySelector<HTMLElement>('#speed')!
+  const altitude = document.querySelector<HTMLElement>('#height')!
+  const hull = document.querySelector<HTMLElement>('#hull')!
+  const meter = document.querySelector<HTMLElement>('#meter')!
+  let w = 0,
+    h = 0,
+    radius = 0,
+    stale = true
+  let targetX = 0,
+    targetY = 0
+  const resize = () => {
+    w = innerWidth
+    h = innerHeight
+    const dpi = Math.min(devicePixelRatio, 2)
+    canvas.width = w * dpi
+    canvas.height = h * dpi
+    ctx.setTransform(dpi, 0, 0, dpi, 0, 0)
+    radius = Math.min(w < 760 || h < 560 ? 45 : 92, Math.max(45, h * 0.083))
+    document.documentElement.style.setProperty('--diameter', radius * 2 + 'px')
+    stale = true
+  }
+  resize()
+  window.addEventListener('resize', resize)
+
+  function segment(x: number, y: number, a: number, b: number) {
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(a, b)
+    ctx.stroke()
+  }
+  function circle(r: number, fill = false, x = 0, y = 0) {
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, tau)
+    if (fill) ctx.fill()
+    else ctx.stroke()
+  }
+
+  function compass() {
+    if (w < 830 || h < 500) return
+    ctx.save()
+    const course = MathUtils.euclideanModulo((-flight.viewYaw * 360) / tau, 360)
+    const width = Math.min(w * 0.31, 460)
+    ctx.translate(w / 2, Math.max(24, h * 0.04))
+    ctx.font = '500 14px "Barlow Condensed"'
+    ctx.textAlign = 'center'
+    for (let d = 0; d < 360; d += 5) {
+      const x = (wrap(d - course) * width) / 105
+      if (Math.abs(x) > width / 2) continue
+      ctx.globalAlpha = Math.min(1, 1.6 - (Math.abs(x) / width) * 3)
+      ctx.strokeStyle = '#c6edf9'
+      segment(x, 0, x, d % 15 ? 5 : 10)
+      if (d % 15 === 0) {
+        ctx.fillStyle = '#e7f7ff'
+        ctx.fillText(['N', 'E', 'S', 'W'][d / 90] || String(d), x, 26)
+      }
+    }
+    ctx.globalAlpha = 1
+    ctx.fillStyle = ice
+    ctx.beginPath()
+    ctx.moveTo(-5, -11)
+    ctx.lineTo(5, -11)
+    ctx.lineTo(0, -3)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  function radar() {
+    if (stale) {
+      const bounds = radarLabel.getBoundingClientRect()
+      targetX = bounds.x + bounds.width / 2
+      targetY = bounds.top - radius - 13
+      stale = false
+    }
+    const cos = Math.cos(flight.viewYaw),
+      sin = Math.sin(flight.viewYaw)
+    ctx.save()
+    ctx.translate(targetX, targetY)
+    ctx.fillStyle = 'rgba(4,22,39,.64)'
+    circle(radius, true)
+    ctx.strokeStyle = '#a5f3ff98'
+    circle(radius)
+    ctx.strokeStyle = '#79dcf744'
+    circle(radius * 0.53)
+    segment(-radius, 0, radius, 0)
+    segment(0, -radius, 0, radius)
+    ctx.fillStyle = '#6ae5ff15'
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.arc(0, 0, radius, -Math.PI / 2 - 0.69, -Math.PI / 2 + 0.69)
+    ctx.fill()
+    const range = Math.max(410, flight.position.length() * 1.12)
+    function blip(v: Vector3, island: boolean) {
+      offset.subVectors(v, flight.position)
+      const k = radius / Math.max(range, Math.hypot(offset.x, offset.z) * 1.08)
+      const x = (offset.x * cos - offset.z * sin) * k
+      const y = (offset.z * cos + offset.x * sin) * k
+      if (island) {
+        ctx.strokeStyle = '#9cd3e583'
+        ctx.fillStyle = '#558b993b'
+        ctx.save()
+        ctx.beginPath()
+        ctx.arc(0, 0, radius, 0, tau)
+        ctx.clip()
+        circle(267 * k, true, x, y)
+        circle(267 * k, false, x, y)
+        ctx.restore()
+        return
+      }
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(Math.PI / 4)
+      ctx.fillStyle = gold
+      ctx.shadowColor = gold
+      ctx.shadowBlur = 6
+      ctx.fillRect(-2.7, -2.7, 5.4, 5.4)
+      ctx.restore()
+    }
+    blip(world.island.position, true)
+    for (const dragon of flock.dragons) blip(dragon.position, false)
+    ctx.fillStyle = ice
+    ctx.beginPath()
+    ctx.moveTo(0, -8)
+    ctx.lineTo(5, 6)
+    ctx.lineTo(0, 3)
+    ctx.lineTo(-5, 6)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  function markers(tracked: number) {
+    ctx.save()
+    ctx.font = '600 15px "Barlow Condensed"'
+    ctx.textAlign = 'center'
+    flock.dragons.forEach((dragon, i) => {
+      const locked = i === tracked
+      point.copy(dragon.position).project(camera)
+      if (Math.abs(point.x) > 0.97 || Math.abs(point.y) > 0.94 || point.z > 1 || point.z < -1) return
+      const range = flight.position.distanceTo(dragon.position)
+      const x = ((1 + point.x) * w) / 2
+      const y = ((1 - point.y) * h) / 2 - Math.min(h * 0.23, Math.max(14, (9 * h) / range))
+      ctx.strokeStyle = locked ? ice : gold
+      ctx.fillStyle = locked ? ice : '#ffcd87'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(x - 6, y - 4)
+      ctx.lineTo(x, y)
+      ctx.lineTo(x + 6, y - 4)
+      ctx.stroke()
+      if (locked || range < 165) {
+        ctx.fillText((locked ? 'Dragon ' + (i + 1) + '   ' : '') + Math.round(range) + ' u', x, y - 10)
+      }
+    })
+    ctx.restore()
+  }
+
+  function draw(tracked: number, flying: boolean, flash: number, impactPoint: Vector3) {
+    ctx.clearRect(0, 0, w, h)
+    ctx.shadowColor = '#020916'
+    ctx.shadowBlur = 5
+    ctx.lineWidth = 1
+    ctx.strokeStyle = '#e4fdffdb'
+    ctx.save()
+    ctx.lineWidth = 1.5
+    if (flying) {
+      point.copy(impactPoint).project(camera)
+      ctx.translate(((1 + point.x) * w) / 2, ((1 - point.y) * h) / 2)
+      circle(flash > 0 ? 16 : 12)
+      for (let i = 0; i < 4; i++) {
+        segment(15, 0, 22, 0)
+        ctx.rotate(Math.PI / 2)
+      }
+      ctx.fillStyle = ice
+      circle(2, true)
+    }
+    ctx.restore()
+    markers(tracked)
+    compass()
+    radar()
+    const velocity = String(Math.round(flight.speed))
+    const height = String(Math.round(flight.position.y))
+    if (speed.textContent !== velocity) speed.textContent = velocity
+    if (altitude.textContent !== height) altitude.textContent = height
+    const health = flight.hull
+    if (meter.style.getPropertyValue('--hull') === health + '%') return
+    hull.textContent = health + '%'
+    meter.style.setProperty('--hull', health + '%')
+    meter.style.setProperty('--health', health > 50 ? ice : health > 25 ? gold : '#ff6d58')
+  }
+  return { draw, resize }
+}

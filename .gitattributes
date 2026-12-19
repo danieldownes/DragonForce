@@ -12,3 +12,9 @@ docs/images/** binary
 *.py text eol=lf
 .gitattributes text eol=lf
 .gitignore text eol=lf
+src/** text eol=lf
+tests/*.ts text eol=lf
+/index.html text eol=lf
+/*.ts text eol=lf
+/*.json text eol=lf
+/*.yaml text eol=lf
