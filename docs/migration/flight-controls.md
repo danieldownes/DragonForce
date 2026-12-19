@@ -28,7 +28,7 @@ For a first pass, stay in a hover and press **P** to see the routes. Press **F**
 | View | C | Switch between chase and first-person views while keeping direction and speed. |
 | Fire | Left click or Space | Hold Space for repeat fire. With mouse capture, holding the left button also repeats. Without capture, click once to shoot or drag to steer. |
 | Restart | Home | Restore hull, fuel, all four dragons and the initial approach. |
-| Sound | M | Toggle music, engine and weapon sounds, collisions, dragon cries and mission cues. Sound starts off. |
+| Sound | M | Toggle music, engine and weapon sounds, collisions, dragon cries and mission cues. Sound starts on. |
 | Controls | K | Pause to adjust sensitivity, invert vertical aim, change keys or turn off banking. |
 | Pause | Esc | Release the mouse and clear held controls. Losing focus or mouse capture also pauses flight. Choose **Main menu** to abandon a paused mission. |
 
@@ -47,6 +47,6 @@ The [flight simulation](../../src/flight.ts) sweeps the original player collisio
 - The [original controls](../../legacy/game/Meshes%20and%20Matrices.cpp#L2734-L2792) split pitch, yaw and roll across six keys. The camera now stays upright relative to the island’s +Y axis, even underneath it. The ship banks up to 18° and levels its wings after a turn. Pitch stays within ±75°. Mouse sensitivity starts at 0.12° per captured pixel. Arrow keys turn at 90°/s.
 - The [starting view](../../src/flight.ts) is closer to the island at `[318, 176, 393]`. The new arrival camera settles into that same chase view after the station departure and hyperspace jump. The ship uses the original combat scale of 0.04. The star maps have a new planet and nebula backdrop.
 - The [dragons](../../src/dragons.ts) follow all 36 original cubic Bézier segments. Their timing assumes 60 original updates per second, advancing the segment parameter by 0.3 per second. The models are displayed at 1.6 times their original scale for visibility. Each uses the recovered wing animation with a staggered start and a softened loop transition. The route coordinates remain unchanged.
-- The [mission simulation](../../src/mission.ts) gives fuel and hull loss priority over a simultaneous fourth hit, matching the [original outcome checks](../../legacy/game/Meshes%20and%20Matrices.cpp#L2390-L2421). New guidance includes an amber sight, route display, optional tracking and a little lead for ramming. The [audio effects](../../src/effects.ts) use the recovered pulse, wall impact, collision and dragon cry samples with generated engine and mission tones.
+- The [mission simulation](../../src/mission.ts) gives fuel and hull loss priority over a simultaneous fourth hit, matching the [original outcome checks](../../legacy/game/Meshes%20and%20Matrices.cpp#L2390-L2421). New guidance includes an amber sight, route display, optional tracking and a little lead for ramming. The [audio effects](../../src/audio.ts) use the recovered pulse, wall impact, collision and dragon cry samples with generated engine and mission tones.
 
 Run `pnpm test` to check [steering, collisions and camera behaviour](../../tests/flight.test.ts), [projectile collisions](../../tests/collision.test.ts), [dragon paths and animation](../../tests/dragons.test.ts) and [mission rules](../../tests/mission.test.ts).

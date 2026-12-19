@@ -17,7 +17,7 @@ pnpm dev
 
 Open the local URL printed by Vite in a WebGL 2 browser. Select **Start mission** to watch Voyager launch, jump through hyperspace and arrive at the island. Choose **Skip intro** or press **Space** on the logo, menu or during the flight sequence to take control immediately. Both routes start with the same fuel and dragon positions.
 
-Use **Classic art** to switch to the original 2004 screens. **M** turns on music and sound effects. **High scores** lists your five fastest victories in this browser. See [the intro and menu guide](docs/migration/intro.md) for the original sequence, artwork and credits.
+Use **Classic art** to switch to the original 2004 screens. Sound starts on. Use **M** to mute or unmute. **High scores** lists your five fastest victories in this browser. See [the intro and menu guide](docs/migration/intro.md) for the original sequence, artwork and credits.
 
 Steer with the mouse and hold **W** to fly. Drag to steer if the browser leaves the pointer visible. Release thrust to hover or press **S** to brake.
 

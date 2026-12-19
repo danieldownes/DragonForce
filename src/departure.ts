@@ -157,9 +157,8 @@ export async function createDeparture(world: World) {
 
     camera.up.set(0, 1, 0)
     if (t < lift) {
-      const glance = Math.sin((t / lift) * Math.PI * 2)
       camera.position.set(x, y + 1.65, z + 7)
-      target.set(x + glance * 4, axisY - 1, 96)
+      target.set(x, axisY - 1, 96)
     } else if (t < launch) {
       const p = t - lift
       camera.position.set(x + 18 - 6 * p, -1.5 + 5 * p, z + 21 + p * 6)

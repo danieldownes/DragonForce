@@ -27,7 +27,7 @@ const sound = element('sound')
 const keys = new Set<string>()
 const flight = new Flight()
 let mission: Mission
-type Mode = 'loading' | 'logo' | 'title' | 'intro' | 'flying' | 'paused' | Result
+type Mode = 'loading' | 'logo' | 'title' | 'intro' | 'flying' | 'paused' | 'ending' | Result
 const labels: Partial<Record<Mode, string>> = {
   won: 'City saved',
   empty: 'Out of fuel',
@@ -74,7 +74,7 @@ function setMode(next: Mode) {
     if (document.pointerLockElement === canvas) document.exitPointerLock()
     audio.update(false, 0)
   }
-  const ended = !!mission.result
+  const ended = next === mission.result
   if (next === 'logo' || next === 'title') {
     cinematicTime = 0
     audio.title()
@@ -158,12 +158,26 @@ function toggleHelp() {
   controls.showModal()
 }
 
+function setupSound() {
+  try {
+    audio.init(new AudioContext())
+  } catch {
+    // Audio may be unavailable. Flight and results must still work.
+    sound.style.display = 'none'
+    return
+  }
+  const resume = () => audio.resume()
+  window.addEventListener('keydown', resume, true)
+  window.addEventListener('pointerdown', resume, true)
+  window.addEventListener('click', resume, true)
+}
+
 function toggleSound() {
   audio.toggle()
   if (audio.enabled) {
     if (mode === 'title' || mode === 'logo') audio.title()
     if (mode === 'intro') audio.intro(cinematicTime)
-    if (mission.result) audio.finish(mission.result === 'won')
+    if (mode === mission.result) audio.finish(mode === 'won')
   }
   sound.setAttribute('aria-pressed', String(audio.enabled))
   sound.title = (audio.enabled ? 'Mute' : 'Enable sound') + ' (M)'
@@ -356,15 +370,16 @@ function registerControls() {
     if (leaderboard.open || creditsPanel.open) return
     if (controls.open && bindings.capture(e)) return
     const code = bindings.resolve(e.code)
+    if (code === 'KeyM' && !controls.open && !e.repeat) {
+      toggleSound()
+      return
+    }
+    if (mode === 'ending') return
     if (code === 'KeyK' && !e.repeat && mode !== 'intro' && mode !== 'logo') {
       toggleHelp()
       return
     }
     if (controls.open) return
-    if (code === 'KeyM' && !e.repeat) {
-      toggleSound()
-      return
-    }
     if (menuKey(e)) return
     if (code === 'Escape') {
       if (mission.result) {
@@ -439,7 +454,6 @@ function updateMission(dt: number) {
         break
     }
   }
-  if (mission.result) setMode(mission.result)
 }
 
 async function boot() {
@@ -452,6 +466,7 @@ async function boot() {
   hud = createHud(world, flight, mission)
   effects = createEffects(world)
   intro = await createIntro(world)
+  setupSound()
   reset()
   registerControls()
   registerMenu()
@@ -476,7 +491,7 @@ async function boot() {
       if (cinematicTime >= 3.2 && !document.activeElement?.closest('#splash')) setMode('title')
       return
     }
-    if (mode === 'title' || mission.result) return
+    if (mode === 'title' || mode === mission.result) return
     if (mode === 'intro') {
       cinematicTime += Math.min(dt, 0.1)
       if (cinematicTime >= duration) {
@@ -489,15 +504,24 @@ async function boot() {
         return
       }
     }
-    if (!redraw && !damageFlash && mode !== 'flying') return
+    if (!redraw && !damageFlash && mode === 'paused') return
     redraw = false
-    if (mode === 'flying') {
+    if (mode === 'flying' || mode === 'ending') {
       elapsed += dt
-      updateMission(dt)
-      if (mission.result) return
+      // The last hit fixes the score. Let the dragon fall and the sparks
+      // fade without advancing flight, combat or fuel during its cry.
+      if (mode === 'flying') updateMission(dt)
+      else flock.update(dt)
+      if (mission.result) {
+        if (!audio.dragonPlaying) {
+          setMode(mission.result)
+          return
+        }
+        if (mode !== 'ending') setMode('ending')
+      }
     }
     flight.pose(ship, camera, cockpit)
-    if (mode === 'flying') effects.update(dt, mission)
+    if (mode === 'flying' || mode === 'ending') effects.update(dt, mission)
     if (!banking.checked) ship.rotation.z = 0
     sky.position.copy(camera.position)
     jets(flight.speed, elapsed)

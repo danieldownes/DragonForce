@@ -36,7 +36,7 @@ The [2004 animation script](../../legacy/game/Meshes%20and%20Matrices.cpp#L2877-
 
 | Seconds | Original clock | Action |
 | --- | --- | --- |
-| 0–3.33 | 0–10 | Cockpit view down the launch tube as the engine starts |
+| 0–3.33 | 0–10 | Fixed cockpit view down the launch tube as the engine starts |
 | 3.33–4.33 | 10–13 | External view of the vertical lift |
 | 4.33–8.33 | 13–25 | Acceleration along the flight deck |
 | 8.33–13.33 | 25–40 | Reverse view of the station and passing patrol |
@@ -48,7 +48,9 @@ The [departure](../../src/departure.ts) and [hyperspace and arrival](../../src/i
 
 ## Audio and verification
 
-Press **M** or use the speaker button to enable sound. The title and intro use `starsng.wav`. The engine, navigation and jump cues use `engine_startup.wav`, `R2_2.wav` and `e1.wav`. Victory plays `win_game.wav` and defeat plays `lost_game.wav`. Leaving a sequence cancels its cues.
+Sound starts on. If the browser blocks autoplay, the game requests playback on your first click, tap or key press. Press **M** or use the speaker button to mute or unmute. The title and intro use `starsng.wav`. The engine, navigation and jump cues use `engine_startup.wav`, `R2_2.wav` and `e1.wav`. Victory plays `win_game.wav` and defeat plays `lost_game.wav`. Leaving a sequence cancels its cues.
+
+If a dragon’s death cry is still playing when the mission ends, the result screen and its music wait until the cry finishes. The dragon keeps falling while the mission clock, fuel and score stay fixed. Muting skips the wait. The [audio tests](../../tests/audio.test.ts) cover playback, interruptions and the fallback sound.
 
 Three archived WAVs use ADPCM compression. Run `python tools/converters/convert_audio.py` to regenerate the [16-bit PCM copies](../../assets/converted/sounds/) with the Python standard library. Add `--check` to compare them byte for byte without writing. The [source recordings](../../assets/original/sounds/) remain unchanged.
 
