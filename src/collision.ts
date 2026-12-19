@@ -1,12 +1,6 @@
 import { Box3, Vector3 } from 'three'
 import city from '../assets/converted/data/city-collisions.json' with { type: 'json' }
-
-// Use the actual world-space boxes. Several extend past the old partition bounds.
-const solids = city.partitions.flatMap((partition) =>
-  partition.boxes
-    .filter((box) => box.role === 'solid')
-    .map((box) => new Box3(new Vector3().fromArray(box.min), new Vector3().fromArray(box.max))),
-)
+import { islandContact } from './mesh-contact'
 const extents = city.legacy.actorHalfExtents
 
 function expandedCity(boxes: Box3[], actor: 'player' | 'missile' | 'fallingDragon') {
@@ -60,6 +54,7 @@ function firstContact(start: Vector3, delta: Vector3, boxes: Box3[], includeTouc
 // The long level uses local slices so a ground check near one district
 // doesn't scan buildings and terrain at the other end of the island.
 function sweeper(boxes: Box3[], includeTouch: boolean) {
+  if (!boxes.length) return () => null
   const bands = new Map<number, Box3[]>()
   const band = (x: number) => Math.floor(x / 128)
   for (const box of boxes) {
@@ -84,7 +79,7 @@ function sweeper(boxes: Box3[], includeTouch: boolean) {
   }
 }
 
-export function createContacts(boxes: Box3[]) {
+export function createContacts(boxes: Box3[], mesh: typeof islandContact) {
   const obstacles = {
     camera: sweeper(
       boxes.map((box) => box.clone().expandByScalar(0.5)),
@@ -96,14 +91,23 @@ export function createContacts(boxes: Box3[]) {
   }
   return {
     flightContact(start: Vector3, delta: Vector3, actor: 'player' | 'camera') {
-      return obstacles[actor](start, delta)
+      const wall = obstacles[actor](start, delta)
+      const hit = mesh(start, delta, actor === 'camera' ? 0.5 : extents.player[0], false)
+      if (hit && (!wall || hit.fraction < wall.fraction)) return hit
+      if (!wall) return null
+      const normal = new Vector3()
+      normal[wall.axis] = -Math.sign(delta[wall.axis])
+      return { fraction: wall.fraction, normal }
     },
     cityContact(start: Vector3, delta: Vector3, actor: 'fallingDragon' | 'missile') {
-      return obstacles[actor](start, delta)?.fraction ?? null
+      const box = obstacles[actor](start, delta)
+      const hit = mesh(start, delta, extents[actor][0], true)
+      if (hit && (!box || hit.fraction < box.fraction)) return hit.fraction
+      return box?.fraction ?? null
     },
   }
 }
-export const islandContacts = createContacts(solids)
+export const islandContacts = createContacts([], islandContact)
 export const { flightContact, cityContact } = islandContacts
 
 const relativeStart = new Vector3()

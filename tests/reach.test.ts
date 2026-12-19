@@ -7,8 +7,9 @@ import { districts, districtSpacing, halfLength, reachPaths } from '../src/reach
 import { createReachTerrain } from '../src/reach-terrain.ts'
 import { rank } from '../src/records.ts'
 
-const solids = [...createReachTerrain().solids, ...createReachCity().solids]
-const contacts = createContacts(solids)
+const solids = createReachTerrain().solids
+const city = createReachCity()
+const contacts = createContacts(solids, city.contact)
 
 test('two patrols per district join smoothly and leave room for the wings', () => {
   assert.equal(reachPaths.length, districts.length * 2)
@@ -24,6 +25,11 @@ test('two patrols per district join smoothly and leave room for the wings', () =
       assert.ok(incoming.distanceTo(outgoing) < 1e-9)
       for (const point of curve.getPoints(64)) {
         assert.ok(Math.abs(point.x - centre) < 600)
+        assert.equal(
+          city.contact(point, new Vector3(), 20, true),
+          null,
+          districts[district] + ' patrol ' + (index + 1),
+        )
         for (const box of nearby) {
           if (point.x < box.min.x - 20 || point.x > box.max.x + 20) continue
           assert.ok(box.distanceToPoint(point) >= 20, districts[district] + ' patrol ' + (index + 1))
@@ -50,6 +56,22 @@ test('the river corridor and north ring are flyable, while the spans and ground 
     const hit = contacts.cityContact(start, down, actor)
     assert.ok(hit !== null && hit > 0 && hit < 1)
   }
+})
+
+test('the dome follows its curved profile and the bridge reflects its stepped widths', () => {
+  const down = new Vector3(0, -120, 0)
+  // Glass Gardens, 20 units off the centre of the 29-unit hemisphere.
+  const dome = contacts.flightContact(new Vector3(districtSpacing + 20, 130, 128), down, 'camera')
+  assert.ok(dome && dome.normal.x > 0.5 && dome.normal.y > 0.5)
+  const height = 130 + down.y * dome.fraction
+  assert.ok(Math.abs(height - (75.5 + Math.sqrt(29 ** 2 - 19.5 ** 2))) < 0.5)
+  // At z = 5 the missile can pass the end of the wide deck before it
+  // reaches the narrower superstructure, clear of the angled braces.
+  const east = new Vector3(60, 0, 0)
+  const deck = contacts.cityContact(new Vector3(-30, 168, 5), east, 'missile')
+  const upper = contacts.cityContact(new Vector3(-30, 175, 5), east, 'missile')
+  assert.ok(deck !== null && upper !== null && upper > deck)
+  assert.equal(deck, 13 / 60)
 })
 
 test('Aurora Reach requires the boss and ranks patrols before remaining fuel', () => {

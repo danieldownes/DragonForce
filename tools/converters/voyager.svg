@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2048" height="2048" viewBox="0 0 320 320">
+  <defs>
+    <linearGradient id="alloy" x2="0" y2="1">
+      <stop stop-color="#9eaec2"/><stop offset=".26" stop-color="#eef2f3"/>
+      <stop offset=".8" stop-color="#dadfe4"/><stop offset="1" stop-color="#98a7bb"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".15" y2="1">
+      <stop stop-color="#10224b"/><stop offset=".6" stop-color="#1456ae"/><stop offset="1" stop-color="#153265"/>
+    </linearGradient>
+    <linearGradient id="glazing">
+      <stop stop-color="#030c20"/><stop offset=".23" stop-color="#07204a"/>
+      <stop offset=".32" stop-color="#15618f"/><stop offset=".39" stop-color="#092949"/>
+      <stop offset=".52" stop-color="#114470"/><stop offset=".59" stop-color="#2097bf"/>
+      <stop offset=".62" stop-color="#7de5ff"/><stop offset=".64" stop-color="#2ba2cf"/>
+      <stop offset=".75" stop-color="#0a3164"/><stop offset="1" stop-color="#030c20"/>
+    </linearGradient>
+    <pattern id="rivets" width="2" height="2" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".23" fill="#53627b"/>
+    </pattern>
+    <pattern id="grille" width="4" height="1.45" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1.45" fill="#182237"/>
+      <path d="M0 1H4" stroke="#73859a" stroke-width=".45"/>
+    </pattern>
+    <pattern id="caution" width="2.4" height="4" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)">
+      <rect width="2.4" height="4" fill="#222d42"/><rect width="1.2" height="4" fill="#ffae2d"/>
+    </pattern>
+    <g id="hatch">
+      <path d="M0 1L1 0H7L8 1V6L7 7H1L0 6Z" fill="#c1cbd7" stroke="#47546b" stroke-width=".26"/>
+      <path d="M.4 2V1.2L1.3 .4H6.8" stroke="white" stroke-width=".32" fill="none"/>
+      <path d="M1 2H2M6 2H7M1 5H2M6 5H7" stroke="#5f6b82" stroke-width=".5"/>
+      <path d="M3 1H5" stroke="#ee4918" stroke-width=".8"/>
+    </g>
+    <g id="service">
+      <path d="M0 0H4L2 3Z" fill="#ee4918"/><path d="M1.2 .65H2.8L2 1.85Z" fill="white"/>
+      <path d="M5 .4H10M5 1.3H9M5 2.2H8" stroke="#313f57" stroke-width=".4"/>
+    </g>
+    <!-- Squared-off flight lettering, drawn as outlines to avoid system fonts. -->
+    <path id="V" d="M0 0H2L4 5.9L6 0H8L5 8H3Z"/>
+    <path id="O" fill-rule="evenodd" d="M0 1L1 0H6L7 1V7L6 8H1L0 7ZM2 1.8V6.2H5V1.8Z"/>
+    <path id="Y" d="M0 0H2.3L4 3.3L5.7 0H8L5 5.2V8H3V5.2Z"/>
+    <path id="A" fill-rule="evenodd" d="M0 8L2.8 0H5.2L8 8H5.9L5.4 6.4H2.6L2.1 8ZM3.1 4.8H4.9L4 2Z"/>
+    <path id="G" d="M7 2.6H5V1.8H2V6.2H5V5H3.5V3.5H7V7L6 8H1L0 7V1L1 0H6L7 1Z"/>
+    <path id="E" d="M0 0H7V1.8H2V3.1H6V4.8H2V6.2H7V8H0Z"/>
+    <path id="R" fill-rule="evenodd" d="M0 0H6L7 1V4.4L5.8 5.5L7.5 8H5.1L3.5 5.5H2V8H0ZM2 1.8V3.8H5V1.8Z"/>
+    <path id="X" d="M0 0H2.4L4 2.5L5.6 0H8L5.3 4L8 8H5.6L4 5.5L2.4 8H0L2.7 4Z"/>
+    <path id="one" d="M0 1.3L2 0H4V8H2V2H0Z"/>
+    <path id="five" d="M0 0H6.8V1.7H2V3H6L7 4V7L6 8H1L0 7V5.8H2V6.3H5V4.7H0Z"/>
+    <g id="number" fill-rule="evenodd">
+      <use xlink:href="#one"/><path d="M6 1L7 0H12L13 1V2.3H11V1.7H8V3H12L13 4V7L12 8H7L6 7ZM8 4.6V6.3H11V4.6Z"/>
+    </g>
+    <g id="wing">
+      <path fill="url(#alloy)" d="M17 4H116V144H17Z"/>
+      <path fill="#b9c4d1" d="M30 28L51 68L96 109L84 106L40 71Z"/>
+      <path fill="#c4cfd9" d="M31 91L51 107V122H31ZM77 118L94 131H77Z"/>
+      <path fill="#9eacbc" d="M27 128L70 123L84 135L24 143Z"/>
+      <path fill="#eef2f2" d="M32 130L65 127L73 134L32 139Z"/>
+      <g stroke="#586882" stroke-width=".31" fill="none" stroke-linejoin="round">
+        <path d="M32 40L47 68L99 114M26 66L52 88V108L72 125V138M31 89L66 119H75L93 135"/>
+        <path d="M30 77V142M32 140V128L68 124L85 139M29 120L47 118V114L32 101H29M54 110V125M55 130V139M76 84V99L95 114V137M90 100V111"/>
+        <path d="M34 59V78L49 91V75M56 67V83M63 77V87M36 106V115H44"/>
+      </g>
+      <path fill="#19263c" d="M27 135L51 133L54 135L76 132L87 141H27Z"/>
+      <path fill="url(#blue)" d="M22 39L44 67L115 125V144H102L37 89L19 65Z"/>
+      <path fill="#60cafa" d="M35 83L102 139L102 140L35 84Z"/>
+      <path fill="#ff501f" d="M28 68L42 91L97 137L88 135L39 93Z"/>
+      <path fill="#f34816" d="M97 100L109 112L99 144H90L102 115Z"/>
+      <path fill="#162941" d="M111 110L117 120V147H101Z"/>
+      <path fill="none" stroke="#ebf9ff" stroke-width=".7" d="M99 142L108 111"/>
+      <path fill="#132741" d="M43 61L75 86L91 102L66 83Z"/>
+      <path fill="#162c4a" d="M26 90L32 96V115L26 118Z"/>
+      <path fill="url(#grille)" d="M27 93L31 97V112L27 114Z"/>
+      <path fill="url(#rivets)" d="M33 125L63 122V124L33 127ZM32 130H52V132H32Z"/>
+      <use xlink:href="#hatch" transform="translate(44 103) scale(.74)"/>
+      <use xlink:href="#service" transform="translate(35 118) scale(.76)"/>
+      <path stroke="#ff5521" stroke-width="2" d="M58 131L63 130.5M65 130.3L67 130"/>
+      <path stroke="#fff" stroke-width=".55" d="M33 66L37 71M33 69L37 74M33 72L37 77"/>
+    </g>
+  </defs>
+  <rect width="320" height="320" fill="#d9e1e8"/>
+  <use xlink:href="#wing" transform="translate(120 0)"/>
+  <use xlink:href="#wing" transform="translate(120 0) scale(-1 1)"/>
+  <g fill="#fff">
+    <g transform="translate(165 72.5) rotate(39.7) skewX(-10) scale(1.03 1.15)">
+      <use xlink:href="#V"/><use xlink:href="#O" x="9"/><use xlink:href="#Y" x="17.2"/>
+      <use xlink:href="#A" x="26"/><use xlink:href="#G" x="35"/><use xlink:href="#E" x="43.5"/><use xlink:href="#R" x="52"/>
+    </g>
+    <g transform="translate(38 106) rotate(-39.7) skewX(-10) scale(1.3 1.2)">
+      <use xlink:href="#E"/><use xlink:href="#X" x="8"/><path d="M17 3H22V5H17Z"/>
+      <use xlink:href="#one" x="23"/><use xlink:href="#five" x="28.5"/>
+    </g>
+  </g>
+  <!-- Longitudinal UV strips. The bottom seam of each pod runs along both outer edges. -->
+  <rect x="8" y="151" width="84" height="166" fill="url(#alloy)"/>
+  <g id="pod">
+    <path fill="#24354a" d="M8 155H23V316H8Z"/>
+    <path fill="#48586b" d="M15 171L21 176V302L15 308Z"/>
+    <path fill="url(#blue)" d="M21 162H29V244L34 255V308H21Z"/>
+    <path fill="#fc4816" d="M30 170L32 178V242L37 253V280L35 275V255L30 245Z"/>
+    <path fill="#b2c0d0" d="M29 228L33 235V193L29 189Z"/>
+    <path d="M22 197H27V240L22 235Z" fill="url(#grille)"/>
+    <path stroke="#4b5a72" stroke-width=".26" fill="none" d="M31 171H50M31 175H41L43 177H50M34 207H41L44 204V190L40 186H34ZM33 211H39V242M32 236H38M36 260H43L45 264V279L41 282H36M36 285H49M35 296H50"/>
+    <use xlink:href="#hatch" transform="translate(35 194) scale(.6 1.1)"/>
+    <use xlink:href="#service" transform="translate(34 181) scale(.65)"/>
+    <path fill="#223047" d="M39 216L44 210V237L39 242Z"/>
+    <path fill="url(#grille)" d="M40 217L43 214V236L40 239Z"/>
+    <path fill="#f84d1a" d="M39 212L44 206V208L39 214Z"/>
+    <path fill="url(#rivets)" d="M35 286H45V288H35Z"/>
+    <path fill="url(#caution)" d="M34 299H41V302H34Z"/>
+    <path fill="#edf7fe" d="M23 260L31 269V271L23 262ZM23 265L31 274V276L23 267Z"/>
+  </g>
+  <use xlink:href="#pod" transform="translate(100 0) scale(-1 1)"/>
+  <path fill="url(#blue)" d="M9 157H91V167H9ZM9 304H91V315H9Z"/>
+  <path stroke="#ff5219" stroke-width="2" d="M10 169H90M10 303H90"/>
+  <use xlink:href="#number" transform="translate(45 192) scale(.78 1.25)" fill="#192c4b"/>
+  <use xlink:href="#number" transform="translate(28 175) rotate(90) scale(1.36 .67)" fill="white"/>
+  <use xlink:href="#number" transform="translate(72 193) rotate(-90) scale(1.36 .67)" fill="white"/>
+  <rect x="46" y="179" width="8" height="5" fill="url(#grille)"/>
+  <path fill="url(#blue)" d="M46 229L47 211L50 207L53 211L54 229Z"/>
+  <path stroke="#ff5519" stroke-width="1.8" d="M50 210V227"/>
+  <!-- Scoop cowlings -->
+  <rect x="105" y="225" width="54" height="94" fill="url(#alloy)"/>
+  <path fill="#1c2c46" d="M107 224H119V319H107ZM145 224H157V319H145Z"/>
+  <path fill="url(#blue)" d="M119 231L124 241V291L129 306V318H119ZM145 231L140 241V291L135 306V318H145Z"/>
+  <path stroke="#667488" stroke-width=".3" fill="none" d="M124 245H140M124 256H140M124 276H140M124 285L129 290H135L140 285M126 302H138"/>
+  <path stroke="#ff5417" stroke-width="2" d="M113 231H151M112 297H152M112 301H152"/>
+  <path fill="#1c2a44" d="M127 262L129 259H135L137 262V276H127Z"/>
+  <rect x="128" y="262" width="8" height="12" fill="url(#grille)"/>
+  <use xlink:href="#hatch" transform="translate(128 247)"/>
+  <use xlink:href="#service" transform="translate(128 280) scale(.78)"/>
+  <path fill="#142b42" d="M109 309H155V319H109Z"/>
+  <path fill="url(#caution)" d="M128 306H136V309H128Z"/>
+  <!-- Canopy tint and transverse frame -->
+  <rect x="161" y="154" width="66" height="103" fill="url(#glazing)"/>
+  <path fill="#061b37" opacity=".65" d="M166 192L221 180V158H166Z"/>
+  <path fill="none" stroke="#0c1628" stroke-width="1.7" d="M167 214Q194 227 221 214M167 204Q194 217 221 204"/>
+  <path fill="none" stroke="#91aec5" stroke-width=".52" d="M167 213Q194 226 221 213"/>
+  <!-- Nose, keel and tail cone -->
+  <rect x="235" width="80" height="247" fill="url(#alloy)"/>
+  <g id="hull">
+    <path fill="#2b3c50" d="M235 0H246L250 65V245H235Z"/>
+    <path fill="url(#blue)" d="M245 0L264 56L258 100V214L269 237V245H245Z"/>
+    <path fill="#ff501e" d="M252 6L267 52L265 66V54Z"/>
+    <path stroke="#54627d" stroke-width=".28" fill="none" d="M248 30H275M251 34H275M261 47H275M264 60H275M259 82H274M253 150H275M253 183H275M253 218H275M253 226H275"/>
+    <path fill="#7c8ea4" d="M270 146L275 141V230L270 223Z"/>
+    <use xlink:href="#hatch" transform="translate(265 36) scale(.76)"/>
+    <path fill="url(#grille)" d="M251 122H255V142H251Z"/>
+  </g>
+  <use xlink:href="#hull" transform="translate(550 0) scale(-1 1)"/>
+  <path stroke="#ee4716" stroke-width="2" d="M236 25H314M236 232H314"/>
+  <path fill="#1a2d43" d="M235 0H315V20H235ZM235 237H315V244H235Z"/>
+  <use xlink:href="#number" transform="translate(281 99) rotate(180) scale(.93 1.3)" fill="#142e55"/>
+</svg>

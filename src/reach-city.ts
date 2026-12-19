@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { instanceContact } from './mesh-contact'
 import { districts, districtSpacing } from './reach-paths'
 
 // Districts sit on the two flat banks of the river. X coordinates below
@@ -18,7 +19,7 @@ const signs = [-1, 1]
 export function createReachCity() {
   const group = new T.Group()
   group.name = 'Aurora Reach • districts'
-  const solids: T.Box3[] = []
+  const structures: T.InstancedMesh[] = []
   const box = new T.BoxGeometry()
   const wall = new T.PlaneGeometry()
   const drum = new T.CylinderGeometry(1, 1, 1, 24)
@@ -72,21 +73,6 @@ export function createReachCity() {
       part.updateMatrix()
       batch.get(geometry)!.push({ matrix: part.matrix.clone(), colour })
     }
-    function solid(x: number, z: number, bottom: number, top: number, w: number, d: number) {
-      solids.push(
-        new T.Box3(
-          new T.Vector3(origin + x - w / 2, bottom, z - d / 2),
-          new T.Vector3(origin + x + w / 2, top, z + d / 2),
-        ),
-      )
-    }
-
-    // Two intersecting rectangles follow the round industrial tanks and
-    // biomes more closely than a full square at the corners.
-    function roundSolid(x: number, z: number, bottom: number, top: number, radius: number) {
-      solid(x, z, bottom, top, radius * 2, radius * 1.28)
-      solid(x, z, bottom, top, radius * 1.28, radius * 2)
-    }
     function block(
       x: number,
       z: number,
@@ -113,7 +99,6 @@ export function createReachCity() {
       const glass = random() > 0.5 ? 0x1b4261 : 0x152c4b
       const shell = random() < 0.75 ? porcelain : silver
       const trim = random() < 0.75 ? accent : amber
-      solid(x, z, base, top, w, d)
       block(x, z, base, w, d, 6, alloy)
       block(x, z, base + 6, w - 3, d - 3, height - 11, glass)
       block(x, z, top - 5, w, d, 4, shell)
@@ -163,13 +148,11 @@ export function createReachCity() {
       block(x, z, top, 6, 6, 5, alloy)
       block(x, z, top + 5, 2.2, 2.2, 10, porcelain)
       block(x, z, top + 15, 2.3, 2.3, 2, amber, true)
-      solid(x, z, top, top + 17, 3, 3)
     }
 
     function bankWalk(x1: number, x2: number, z: number, base: number) {
       const length = Math.abs(x2 - x1),
         x = (x1 + x2) / 2
-      solid(x, z, base, base + 8, length, 11)
       block(x, z, base, length, 11, 2.5, silver)
       block(x, z, base + 2.5, length, 9, 4.5, gunmetal)
       block(x, z, base + 4, length, 9.2, 1.5, accent, true)
@@ -180,7 +163,6 @@ export function createReachCity() {
 
     function skybridge() {
       // The approach is open all the way to the underside at y=166.
-      solid(0, 0, 166, 189, 36, 232)
       block(0, 0, 166, 32, 232, 4, alloy)
       block(0, 0, 170, 20, 232, 14, obsidian)
       block(0, 0, 174, 20.5, 232, 4, accent, true)
@@ -216,7 +198,6 @@ export function createReachCity() {
     }
 
     function landingPad(x: number, z: number) {
-      roundSolid(x, z, 21, 30, 32)
       disk(x, z, 21, 26, 6, gunmetal)
       disk(x, z, 27, 32, 2, silver)
       disk(x, z, 29, 30, 1, gunmetal)
@@ -232,7 +213,6 @@ export function createReachCity() {
     }
 
     function reactor(x: number, z: number, r: number, top: number) {
-      roundSolid(x, z, 21, top, r)
       disk(x, z, 21, r, 10, alloy)
       disk(x, z, 31, r * 0.84, top - 36, gunmetal)
       for (let y = 36; y < top - 16; y += 21) {
@@ -263,8 +243,6 @@ export function createReachCity() {
     }
 
     function biome(x: number, z: number, r: number, deck: number) {
-      roundSolid(x, z, 21, deck + r * 0.55, r)
-      roundSolid(x, z, deck + r * 0.55, deck + r, r * 0.68)
       disk(x, z, 21, r * 0.9, deck - 21, gunmetal)
       for (let y = 26; y < deck - 8; y += 9) disk(x, z, y, r * 0.93, 2, silver)
       disk(x, z, deck - 5, r, 5, porcelain)
@@ -295,9 +273,6 @@ export function createReachCity() {
           pz = z + radius * s
         place(box, porcelain, 0, py, pz, 18, 17, 6, false, a)
         for (const side of signs) place(box, amber, side * 9.1, py, pz, 1, 9, 2, true, a)
-        const halfH = 8 * Math.abs(c) + 10 * Math.abs(s)
-        const halfD = 8 * Math.abs(s) + 10 * Math.abs(c)
-        solid(0, pz, py - halfH, py + halfH, 18, halfD * 2)
       }
     }
 
@@ -305,7 +280,6 @@ export function createReachCity() {
       // Inset service lanes along both banks. The pads are also collidable.
       const near = side * 128,
         far = side * 212
-      solid(0, side * 175, 20, 21, 474, 154)
       block(0, side * 175, 19.8, 474, 154, 1.2, alloy)
       block(0, side * 168, 21, 470, 16, 0.1, gunmetal)
       for (let i = -10; i <= 10; i++) block(i * 22, side * 168, 21.11, 11, 1, 0.1, silver)
@@ -385,10 +359,12 @@ export function createReachCity() {
           mesh.setColorAt(i, tint.setHex(colour))
         })
         mesh.castShadow = mesh.receiveShadow = material === metal
+        // The thin ribs are decorative overlays on the collidable domes.
+        if (batch === shells && geometry !== rib) structures.push(mesh)
         district.add(mesh)
       }
     }
   }
   group.updateMatrixWorld()
-  return { group, solids }
+  return { group, contact: instanceContact(structures) }
 }

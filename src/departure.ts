@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import stationUrl from '../assets/converted/models/stationv4.glb?url'
+import stationUrl from '../assets/station/launch.glb?url'
 import patrolUrl from '../assets/converted/models/scPatrol.glb?url'
 import type { World } from './world'
 import { fuelRate } from './mission'
@@ -20,7 +20,7 @@ const ease = T.MathUtils.smootherstep
 
 function navigationLights() {
   // Recessed deck markers, clearance bars and lights on the station rim.
-  const lights = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ toneMapped: false }), 128)
+  const lights = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ toneMapped: false }), 160)
   const bar = new T.Object3D()
   let count = 0
   const ice = new T.Color(0x99edff)
@@ -33,6 +33,7 @@ function navigationLights() {
     lights.setMatrixAt(count, bar.matrix)
     lights.setColorAt(count++, color)
   }
+  place(0, 8.92, 93.4, 69, 0.95, 1.05, steel)
   for (const side of [-1, 1]) {
     place(side * 13, deckY, 85, 1.45, 0.15, 129, steel)
     place(side * 13.55, deckY + 0.09, 85, 0.15, 0.04, 129, amber)
@@ -40,9 +41,15 @@ function navigationLights() {
       place(side * 12.85, deckY + 0.09, z, 0.48, 0.07, 3.3, ice)
     }
     for (let i = 0; i < 5; i++) {
-      place(side * (4 + i * 6.5), 10.55, 94.3, 4.9, 0.54, 0.42, ice)
+      place(side * (4 + i * 6.5), 8.41, 93.4, 4.9, 0.22, 1.12, ice)
     }
     place(side * 34, axisY, 94, 0.55, 21, 0.65, amber)
+    // Inset directional markings along the centre of the launch lane.
+    bar.rotation.y = side * Math.PI / 6
+    for (let z = 52; z < 146; z += 12) {
+      place(side * 1.3, deckY + 0.025, z, 3, 0.035, 0.4, amber)
+    }
+    bar.rotation.y = 0
   }
   for (let i = 0; i < 64; i++) {
     const angle = (i / 64) * Math.PI * 2
@@ -101,17 +108,16 @@ export async function createDeparture(world: World) {
   patrol.scale.setScalar(0.1)
   station.traverse((obj) => {
     if (obj instanceof T.Mesh) {
-      obj.material.color.set(0x8da3bd)
       obj.material.map.anisotropy = 8
       obj.receiveShadow = true
     }
   })
   const group = new T.Group()
   group.name = 'Station departure'
-  const deckLight = new T.PointLight(0x65cfff, 1400, 78)
-  deckLight.position.set(axisX + 11, 8, 40)
-  const gateLight = new T.PointLight(0xffa364, 1800, 90)
-  gateLight.position.set(axisX - 15, 8, 90)
+  const deckLight = new T.PointLight(0x65cfff, 920, 78)
+  deckLight.position.set(axisX + 11, 4, 42)
+  const gateLight = new T.PointLight(0xffa364, 780, 90)
+  gateLight.position.set(axisX - 15, 1, 86)
   const dust = jumpDust()
   group.add(station, patrol, navigationLights(), deckLight, gateLight, dust.lines)
 

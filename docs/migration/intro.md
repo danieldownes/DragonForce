@@ -44,7 +44,7 @@ The [2004 animation script](../../legacy/game/Meshes%20and%20Matrices.cpp#L2877-
 | 16.67–20 | 50–60 | Hyperspace |
 | 20–25 | 60–75 | Approach to the city, then control passes to the pilot |
 
-The [departure](../../src/departure.ts) and [hyperspace and arrival](../../src/intro.ts) are rendered live in Three.js using the converted `stationv4`, `scPatrol` and `hspace` models. The camera moves, patrol trajectory and lights were adapted for the new flight controls. The approach takes the dragons through the five seconds of their routes immediately before the starting positions. Reduced motion disables the rotating tunnel, camera sweep in hyperspace and transition flashes.
+The [departure](../../src/departure.ts) and [hyperspace and arrival](../../src/intro.ts) are rendered live in Three.js using the [launch station](models.md#launch-station) and the converted `scPatrol` and `hspace` models. The camera moves, patrol trajectory and lights were adapted for the new flight controls. The approach takes the dragons through the five seconds of their routes immediately before the starting positions. Reduced motion disables the rotating tunnel, camera sweep in hyperspace and transition flashes.
 
 ## Audio and verification
 

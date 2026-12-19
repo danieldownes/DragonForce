@@ -1,6 +1,6 @@
 # Flight paths and city collisions
 
-Place the converted city model at **`[-7, -10, -10]` with scale 1**. Leave the collision boxes and flight paths in their exported world coordinates. The game translates only the rendered city. Applying the same translation to its collision data would move the hit boxes away from the buildings.
+Place the converted city model and its [collision meshes](#island-city-collision-meshes) at **`[-7, -10, -10]` with scale 1**. The archived collision boxes and flight paths already use world coordinates.
 
 | Output | Contents |
 | --- | --- |
@@ -31,9 +31,15 @@ The [dragon update](../../legacy/game/dragon/ddDragon.h#L52-L104) advances the s
 
 The fourth path briefly enters `flyThough` box 32 on segment 8 at approximately `u = 0.38–0.425`. The original city check runs only while a dragon is falling. A general collision check on live dragons could interrupt this route.
 
+## Island City collision meshes
+
+The playable [island](models.md#island-city) uses 3,680 [terrain triangles](../../assets/city/terrain.json) and 5,830 [building and bridge triangles](../../assets/city/structures.json). Both files contain local vertices and zero-based triangle indices. Apply `legacy.cityMeshTranslation` once to the vertices. The top, cliffs and underside form a closed surface. The structure meshes follow the visible walls, foundations, openings and decks. Lamps and trim are decorative.
+
+The [mesh sweep](../../src/mesh-contact.ts) finds the first contact over each movement, including impacts between frames. It uses bounds around objects and groups of triangles to filter candidates. Touching those bounds alone causes no impact. Aurora Reach uses the same sweep with transformed instances of its structural meshes, alongside separate terrain checks.
+
 ## Reading the collision boxes
 
-Use `partitions[i].boxes[j].min` and `.max` as opposite corners of a world-space, axis-aligned box. Indices start at zero. For straightforward collision checks, select **only boxes with `role === "solid"`**. The original [intersection test](../../legacy/game/ddPhysics.h#L73-L90) counts touching faces as a hit.
+The archived conversion retains all four partitions. Use `partitions[i].boxes[j].min` and `.max` as opposite corners of a world-space, axis-aligned box. Indices start at zero. For the original collision geometry, select **only boxes with `role === "solid"`**. The original [intersection test](../../legacy/game/ddPhysics.h#L73-L90) counts touching faces as a hit.
 
 | Partition | Records | Partition index (`baseIndex`) | Solids |
 | --- | ---: | ---: | ---: |

@@ -20,7 +20,7 @@ Press **F** to lock the cannon onto a target ahead. Hold **Space** or the captur
 | Glass Gardens | A low, winding pass follows the river. The higher dragon banks over the domes. |
 | Halo Citadel | A low patrol runs through the central opening. The other dives beyond the cliffs and returns through the north ring. |
 
-The radar shows nearby banks and district footprints. Small amber marks at the rim indicate distant dragons. The selected target turns cyan. Press **P** to see the [patrols](../../src/reach-paths.ts), which use matched Bézier tangents at every join. The [terrain](../../src/reach-terrain.ts) uses stepped collision boxes for the riverbed, slopes and cliffs. The jagged mountain ridges have their own collision boxes. Small rocks and vegetation are decorative. The [buildings](../../src/reach-city.ts) have separate collision boxes around the towers, bridges and rings.
+The radar shows nearby banks and district footprints. Small amber marks at the rim indicate distant dragons. The selected target turns cyan. Press **P** to see the [patrols](../../src/reach-paths.ts), which use matched Bézier tangents at every join. The [terrain](../../src/reach-terrain.ts) uses stepped collision boxes for the riverbed, slopes and cliffs. The jagged mountain ridges have their own collision boxes. Small rocks and vegetation are decorative. The [city](../../src/reach-city.ts) uses the structural meshes of the towers, domes, bridges and rings for collision.
 
 **Vesper** dives into view beyond Halo Citadel. The ship slows automatically. Lock the cannon with **F** and keep firing. When Vesper's mouth glows, get ready to move sideways or vertically. A fireball costs 25 hull. Vesper takes 15 hits and fires more frequently with six health segments remaining. Defeating the boss wins the mission. The leaderboard ranks wins by patrol kills, then time and hull.
 
@@ -64,7 +64,9 @@ The hull starts at **100%**. A straight hit at cruise speed costs **25 points**.
 
 **Keep holding thrust after a collision.** The ship bounces off the surface and retains some speed along it. If that course would carry the ship into another obstacle within 110 units, it tests upward, level, downward and sideways exits and picks a clear course or the one with most room. The camera turns over a quarter of a second. If the hull reaches zero, select **Play again** for a fresh approach.
 
-On Island City the [flight simulation](../../src/flight.ts) sweeps the original player collision box against all 136 usable [city solids](level-data.md#reading-the-collision-boxes). These boxes approximate the geometry, so the visible wingtips can overlap a surface and some sloping buildings can register a hit before the nose touches the mesh. [Collision checks](../../src/collision.ts) also sweep the weapon and moving dragon boxes to catch hits between updates. The live dragon box extends 7 units from the centre on each axis, the player box 2 and the missile box 1. Aim for the body, since the visible wings extend past that box.
+On Island City the [flight simulation](../../src/flight.ts) sweeps the ship’s collision box against the [terrain and structure meshes](level-data.md#island-city-collision-meshes). Bounces follow the surface, including sloping walls, bridge decks, cliffs and the underside of the island. The ship’s wingtips extend beyond its collision box.
+
+[Collision checks](../../src/collision.ts) also sweep the weapon and moving dragon boxes to catch hits between updates. The live dragon box extends 7 units from the centre on each axis, the player box 2 and the missile box 1. Aim for the body, since the visible wings extend past that box.
 
 ## What changed from the 2004 game
 

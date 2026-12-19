@@ -9,6 +9,7 @@ import unittest
 
 import numpy as np
 from PIL import Image
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2] / "assets"
@@ -104,6 +105,31 @@ class PublishedModels(unittest.TestCase):
         self.assertGreater(pos[:, 2].max(), 156)
         self.assertEqual(len(ship.data(ship.parts[0]["indices"])), 3008 * 3)
 
+    def test_playable_spacecraft(self):
+        ship = Model(ROOT / "player/voyager.glb")
+        original = Model("sc20.glb").positions()
+        points = ship.positions()
+        np.testing.assert_allclose([points.min(0), points.max(0)],
+                                   [original.min(0), original.max(0)], atol=1)
+        # Weld UV and material seams for this check. Every edge of a closed
+        # component should occur once in each direction, including the tips.
+        edges = set()
+        for part in ship.parts:
+            attrs = part["attributes"]
+            pos = ship.data(attrs["POSITION"])
+            faces = ship.data(part["indices"]).reshape(-1, 3)
+            a, b, c = pos[faces].transpose(1, 0, 2)
+            area = np.cross(b - a, c - a)
+            normals = ship.data(attrs["NORMAL"])[faces]
+            self.assertTrue((np.sum(area[:, None] * normals, axis=2) > 0).all())
+            vertices = list(map(tuple, pos))
+            for i, j, k in faces:
+                for u, v in ((i, j), (j, k), (k, i)):
+                    edge = vertices[u], vertices[v]
+                    self.assertNotIn(edge, edges)
+                    edges.add(edge)
+        self.assertTrue(all((v, u) in edges for u, v in edges))
+
     def test_city_alignment(self):
         island = Model("city/the_city.glb")
         points = island.positions()
@@ -122,6 +148,129 @@ class PublishedModels(unittest.TestCase):
 
         self.assertGreater(coverage(points + level["legacy"]["cityMeshTranslation"]), .85)
         self.assertLess(coverage(points), .25)
+
+    def test_island_terrain_matches_collision_mesh(self):
+        island = Model(ROOT / "city/island.glb")
+        mesh = json.loads((ROOT / "city/terrain.json").read_bytes())
+        points = np.array(mesh["vertices"], dtype="<f4")
+        faces = np.array(mesh["triangles"])
+        # A closed surface with consistent winding is required for inside tests.
+        edges = faces[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2)
+        directed = set(map(tuple, edges))
+        self.assertEqual(len(directed), len(edges))
+        self.assertTrue(all((b, a) in directed for a, b in directed))
+        a, b, c = points[faces].transpose(1, 0, 2)
+        self.assertGreater(np.sum(a * np.cross(b-a, c-a)), 0)
+
+        rendered = []
+        for part in island.parts:
+            material = island.doc["materials"][part["material"]]
+            attrs = part["attributes"]
+            xyz = island.data(attrs["POSITION"])
+            triangles = xyz[island.data(part["indices"]).reshape(-1, 3)]
+            a, b, c = triangles.transpose(1, 0, 2)
+            self.assertTrue((np.linalg.norm(np.cross(b-a, c-a), axis=1) > 0).all())
+            if material["name"] in ("Highland", "Basalt"):
+                self.assertIn("baseColorTexture", material["pbrMetallicRoughness"])
+                rendered.extend(map(tuple, triangles.reshape(-1, 9)))
+        self.assertCountEqual(rendered, map(tuple, points[faces].reshape(-1, 9)))
+
+    def test_structure_meshes_match_rendered_buildings_and_bridges(self):
+        island = Model(ROOT / "city/island.glb")
+        structures = json.loads((ROOT / "city/structures.json").read_bytes())
+        rendered, collision = [], []
+        for part in island.parts:
+            material = island.doc["materials"][part["material"]]
+            if material["name"] in ("Highland", "Basalt"):
+                continue
+            if "baseColorTexture" not in material["pbrMetallicRoughness"]:
+                continue  # Decorative trim and lamps
+            xyz = island.data(part["attributes"]["POSITION"])
+            faces = island.data(part["indices"]).reshape(-1, 3)
+            rendered.extend(map(tuple, xyz[faces].reshape(-1, 9)))
+        for mesh in structures:
+            xyz = np.asarray(mesh["vertices"], dtype="<f4")
+            triangles = xyz[np.asarray(mesh["triangles"])]
+            collision.extend(map(tuple, triangles.reshape(-1, 9)))
+        self.assertCountEqual(rendered, collision)
+
+    def test_launch_station(self):
+        station = Model(ROOT / "station/launch.glb")
+        source = Model("stationv4.glb").positions()
+        positions = station.positions()
+        self.assertLess(len(positions), len(source))
+        np.testing.assert_allclose([positions.min(0), positions.max(0)],
+                                   [source.min(0), source.max(0)], atol=.0001)
+        seen = set()
+        for part in station.parts:
+            attr = part["attributes"]
+            xyz = station.data(attr["POSITION"])
+            normal = station.data(attr["NORMAL"])
+            np.testing.assert_allclose(np.linalg.norm(normal, axis=1), 1, atol=1e-5)
+            faces = station.data(part["indices"]).reshape(-1, 3)
+            a, b, c = xyz[faces].transpose(1, 0, 2)
+            winding = np.cross(b-a, c-a)
+            self.assertTrue((np.sum(winding[:,None] * normal[faces], axis=2) > 0).all())
+            for tri in xyz[faces].round(4):
+                key = tuple(sorted(map(tuple, tri)))
+                self.assertNotIn(key, seen)
+                seen.add(key)
+            material = station.doc["materials"][part["material"]]
+            if material["name"] == "Launch vault":
+                # The Z half-turn in departure.ts takes local +Y to world -Y.
+                self.assertFalse(material["doubleSided"])
+                self.assertTrue((winding[:,1] > 0).all())
+                self.assertGreater((-2.5 * xyz[:,1]).min(), 6.5)
+        self.assertIn("Launch vault", [m["name"] for m in station.doc["materials"]])
+
+    def test_island_preserves_city_layout(self):
+        island = Model(ROOT / "city/island.glb")
+        reference = Model("city/the_city.glb")
+        tree = cKDTree(island.positions())
+        # Skip the old ground and the collapsed bay. Every other building
+        # and bridge vertex must still be at its original coordinates.
+        def vertices(i):
+            return reference.data(reference.parts[i]["attributes"]["POSITION"])
+
+        for i in range(2, len(reference.parts)):
+            if i != 57:
+                self.assertLess(tree.query(vertices(i))[0].max(), .0001, f"part {i}")
+        offset = vertices(56).min(0) - vertices(63).min(0)
+        for i in range(60, 63):
+            self.assertLess(tree.query(vertices(i)+offset)[0].max(), .0001)
+
+    def test_flight_dragon(self):
+        dragon = Model(ROOT / "dragons/draconian.glb")
+        original = Model("dragon/dragon.glb")
+        self.assertEqual(dragon.doc["nodes"], original.doc["nodes"])
+        for model in (dragon, original):
+            self.assertEqual(len(model.doc["skins"][0]["joints"]), 50)
+        clip, source = (m.doc["animations"][0] for m in (dragon, original))
+        self.assertEqual(clip["channels"], source["channels"])
+        for a, b in zip(clip["samplers"], source["samplers"], strict=True):
+            np.testing.assert_allclose(dragon.data(a["output"]), original.data(b["output"]))
+
+        skin = []
+        for part in dragon.parts:
+            attr = part["attributes"]
+            weights = dragon.data(attr["WEIGHTS_0"])
+            np.testing.assert_allclose(weights.sum(1), 1, atol=1e-6)
+            self.assertLess(dragon.data(attr["JOINTS_0"]).max(), 50)
+            pos = dragon.data(attr["POSITION"])
+            triangles = pos[dragon.data(part["indices"]).reshape(-1, 3)]
+            a, b, c = triangles.transpose(1, 0, 2)
+            self.assertTrue((np.linalg.norm(np.cross(b-a, c-a), axis=1) > 1e-6).all())
+            name = dragon.doc["materials"][part["material"]]["name"]
+            if name in ("Scales", "Horns and jaw", "Talons"):
+                skin.append(triangles)
+        # The body, fangs and wing fingers are closed solids. The membranes
+        # and corneas are intentionally open surfaces.
+        _, ids = np.unique(np.vstack(skin).reshape(-1, 3), axis=0, return_inverse=True)
+        faces = ids.reshape(-1, 3)
+        edges = faces[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2)
+        self.assertEqual(len(np.unique(edges, axis=0)), len(edges))
+        _, count = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+        self.assertTrue((count == 2).all())
 
     def test_dragon_bind_pose(self):
         dragon = Model("dragon/dragon.glb")

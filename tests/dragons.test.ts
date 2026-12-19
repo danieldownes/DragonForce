@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import city from '../assets/converted/data/city-collisions.json' with { type: 'json' }
+import { touchesStructure } from './structure-mesh.ts'
 import flights from '../assets/converted/data/flight-paths.json' with { type: 'json' }
 import { createDragons } from '../src/dragons.ts'
 import { Flight, heading, pitch, spawn } from '../src/flight.ts'
@@ -15,7 +15,7 @@ const loader = new GLTFLoader().register(() => ({
   name: 'skip-image-decoding',
   loadTexture: async () => new THREE.Texture(),
 }))
-const bytes = readFileSync(new URL('../assets/converted/models/dragon/dragon.glb', import.meta.url))
+const bytes = readFileSync(new URL('../assets/dragons/draconian.glb', import.meta.url))
 const asset = await loader.parseAsync(new Uint8Array(bytes).buffer, '')
 
 test('a pilot can win from the island approach with a ram and three shots on the four actual routes', () => {
@@ -180,15 +180,18 @@ test('a falling dragon keeps its incoming momentum, rolls locally and stops flap
 })
 
 test('short and long frames stop on the same building with the original falling box', () => {
-  const wall = city.partitions.find((p) => p.id === 'flyThough')!.boxes[25]
-  const expectedZ = wall.min[2] - city.legacy.actorHalfExtents.fallingDragon[2]
+  let first: THREE.Vector3 | undefined
   for (const hz of [1, 30, 144]) {
     const scene = createDragons(asset)
     const dragon = scene.dragons[0]
     scene.down(0)
     for (let i = 0; i < hz; i++) scene.update(1 / hz)
     assert.equal(dragon.visible, true)
-    assert.ok(Math.abs(dragon.position.z - expectedZ) < 1e-8)
+    first ??= dragon.position.clone()
+    // The curved fall uses shorter chords at 144 Hz on a slanted wall.
+    assert.ok(first.distanceTo(dragon.position) < 0.001)
+    assert.ok(touchesStructure(dragon.position, 1.0001))
+    assert.ok(!touchesStructure(dragon.position, 0.9999))
     assert.equal(scene.velocity(0).length(), 0)
     const position = dragon.position.clone()
     const rotation = dragon.quaternion.clone()

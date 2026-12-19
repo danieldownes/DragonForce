@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Box3, Group, MathUtils, PerspectiveCamera, Vector3 } from 'three'
+import { Group, MathUtils, PerspectiveCamera, Vector3 } from 'three'
+import { bridge, touchesStructure } from './structure-mesh.ts'
 import city from '../assets/converted/data/city-collisions.json' with { type: 'json' }
 import { BOOST_SPEED, CHASE_DISTANCE, CHASE_HEIGHT, CRUISE_SPEED, Flight } from '../src/flight.ts'
 
@@ -8,7 +9,6 @@ const idle = { thrust: false, brake: false, horizontal: 0, vertical: 0 }
 const thrust = { ...idle, thrust: true }
 const boost = { ...thrust, boost: true }
 const spawn = new Vector3(0, 400, 0)
-const bridge = city.partitions.find((p) => p.id === 'ryan')!.boxes[14]
 const playerRadius = city.legacy.actorHalfExtents.player[2]
 
 function near(actual: number, expected: number, tolerance = 1e-8) {
@@ -92,7 +92,7 @@ test('a frontal cruise impact costs 25, turns the view smoothly and flies clear'
   f.update(1.2, thrust)
   assert.equal(f.hull, 75)
   assert.ok(f.hitCooldown > 0.95 && f.hitCooldown <= 1)
-  assert.ok(f.position.z > bridge.max[2] + playerRadius)
+  assert.ok(f.position.z > bridge.max.z + playerRadius)
   assert.ok(f.speed > 0 && f.speed < CRUISE_SPEED)
   near(Math.cos(f.yaw), -1)
   f.pose(ship, camera, false)
@@ -112,9 +112,9 @@ test('a boosted oblique impact preserves the tangent and sends the ship away fro
   const f = new Flight()
   f.reset(new Vector3(0, 30, -50), -Math.PI / 6, 0)
   f.update(1, boost)
-  assert.ok(f.position.z > bridge.max[2] + playerRadius)
+  assert.ok(f.position.z > bridge.max.z + playerRadius)
   assert.ok(f.position.x > 20 && f.speed > CRUISE_SPEED)
-  near(f.yaw, (-5 * Math.PI) / 6)
+  near(f.yaw, (-5 * Math.PI) / 6, 1e-6)
   assert.ok(f.hull < 75)
   f.reset(new Vector3(0, 0, 10), 0, 0)
   f.update(1, thrust)
@@ -126,22 +126,16 @@ test('a steep dive bounces off the island floor without inverting or exceeding t
   const f = new Flight()
   f.reset(new Vector3(), 0, -Math.PI / 2)
   f.update(0.55, thrust)
-  near(f.pitch, MathUtils.degToRad(75))
+  // The hillside sends the ship out along its normal, below the pitch limit.
+  assert.ok(f.pitch > Math.PI / 4 && f.pitch <= MathUtils.degToRad(75))
   assert.ok(f.hull < 100 && f.hull > 75)
   f.update(0.5, thrust)
   assert.ok(f.position.y > 0)
   near(f.viewPitch, f.pitch)
 })
 
-test('holding thrust into the mid tower corner escapes after one hit without entering solid boxes', () => {
+test('holding thrust into the mid tower corner escapes without clipping the beams', () => {
   const f = new Flight()
-  const solids = city.partitions.flatMap((p) =>
-    p.boxes
-      .filter((b) => b.role === 'solid')
-      .map((b) => new Box3(new Vector3().fromArray(b.min), new Vector3().fromArray(b.max))),
-  )
-  const player = new Box3()
-  const size = new Vector3().fromArray(city.legacy.actorHalfExtents.player).multiplyScalar(2)
   // Inside the ring of beams at mid 26–29, aimed at the corner of 26 and 29.
   // The opposing beams leave just under 19 units of usable space along Z.
   f.reset(new Vector3(8, 39, 108), MathUtils.degToRad(61), 0)
@@ -150,8 +144,7 @@ test('holding thrust into the mid tower corner escapes after one hit without ent
   for (let i = 0; i < 360; i++) {
     const hull = f.hull
     f.update(1 / 120, thrust)
-    player.setFromCenterAndSize(f.position, size)
-    assert.ok(!solids.some((box) => player.intersectsBox(box)), `penetration at step ${i}`)
+    assert.ok(!touchesStructure(f.position, playerRadius), `penetration at step ${i}`)
     if (f.hull < hull) {
       impact = f.position.clone()
       hits++
@@ -165,14 +158,14 @@ test('holding thrust into the mid tower corner escapes after one hit without ent
 
 test('slow collisions have a damage floor and repeated contact has one second of protection', () => {
   const f = new Flight()
-  f.reset(new Vector3(0, 30, -77.4), 0, 0)
+  f.reset(new Vector3(0, 30, bridge.max.z + playerRadius + 0.1), 0, 0)
   f.update(0.1, thrust)
   assert.equal(f.hull, 95)
   f.steer(1500, 0)
   f.update(0.1, thrust)
   assert.equal(f.hull, 95)
   assert.ok(f.hitCooldown < 0.9)
-  assert.ok(f.position.z > bridge.max[2] + playerRadius)
+  assert.ok(f.position.z > bridge.max.z + playerRadius)
 })
 
 test('separate hits destroy the ship, freeze motion and clear on reset', () => {
@@ -223,7 +216,7 @@ test('the chase camera retracts before a wall and eases back into open space', (
   const camera = new PerspectiveCamera()
   f.reset(new Vector3(0, 27, -100), 0, 0)
   f.pose(ship, camera, false)
-  assert.ok(camera.position.z < bridge.min[2])
+  assert.ok(camera.position.z < bridge.min.z)
   const shortened = camera.position.z - f.position.z
   f.steer(1500, 0)
   f.update(0.01, idle)

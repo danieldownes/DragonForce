@@ -10,7 +10,7 @@ import { reachPaths, halfLength } from './reach-paths'
 export function createReach(model: GLTF) {
   const terrain = createReachTerrain()
   const city = createReachCity()
-  const contacts = createContacts([...terrain.solids, ...city.solids])
+  const contacts = createContacts(terrain.solids, city.contact)
   terrain.group.add(city.group)
   return {
     name: 'Aurora Reach',

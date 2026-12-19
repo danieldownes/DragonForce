@@ -1,5 +1,5 @@
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three'
-import { islandContacts, type Axis } from './collision'
+import { islandContacts } from './collision'
 
 export const CHASE_DISTANCE = 23
 export const CHASE_HEIGHT = 5.5
@@ -136,9 +136,8 @@ export class Flight {
       return
     }
     this.position.addScaledVector(this.delta, hit.fraction)
-    const sign = -Math.sign(this.direction[hit.axis])
-    this.position[hit.axis] += sign * CLEARANCE
-    const incidence = Math.abs(this.direction[hit.axis])
+    this.position.addScaledVector(hit.normal, CLEARANCE)
+    const incidence = Math.abs(this.direction.dot(hit.normal))
     if (this.hitCooldown <= 1e-9) {
       const damage = MathUtils.clamp(Math.round((25 * this.speed * incidence) / CRUISE_SPEED), 5, 40)
       this.hull = Math.max(0, this.hull - damage)
@@ -149,18 +148,18 @@ export class Flight {
       return
     }
     this.speed *= 1 - 0.45 * incidence
-    this.ricochet(hit.axis, sign)
+    this.ricochet(hit.normal, incidence)
   }
 
-  private ricochet(axis: Axis, sign: number) {
+  private ricochet(normal: Vector3, incidence: number) {
     const fromYaw = this.viewYaw
     const fromPitch = this.viewPitch
     // Retain travel along the wall. Give shallow grazes enough outward motion
     // to separate, even with thrust held through the impact.
-    this.direction[axis] = sign * Math.max(0.2, Math.abs(this.direction[axis]))
+    this.direction.addScaledVector(normal, incidence + Math.max(0.2, incidence))
     this.direction.normalize()
     const reflectedYaw = Math.atan2(-this.direction.x, -this.direction.z)
-    const reflectedPitch = Math.asin(this.direction.y)
+    const reflectedPitch = MathUtils.clamp(Math.asin(this.direction.y), -MAX_PITCH, MAX_PITCH)
 
     // Look one second of boosted flight ahead. A shorter probe can miss the
     // opposite beam in a tower and trap the ship in repeated bounces.
@@ -170,7 +169,7 @@ export class Flight {
       for (const pitch of [reflectedPitch, 0.95, 0, -0.95]) {
         const flat = Math.cos(pitch)
         this.delta.set(-Math.sin(yaw) * flat, Math.sin(pitch), -Math.cos(yaw) * flat)
-        if (this.delta[axis] * sign < 0.01) continue
+        if (this.delta.dot(normal) < 0.01) continue
         const obstacle = this.contacts.flightContact(
           this.position,
           this.delta.multiplyScalar(BOOST_SPEED),

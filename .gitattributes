@@ -3,12 +3,14 @@ legacy/** -text
 third-party/examples/** -text
 assets/original/** -text
 assets/converted/**/*.json text eol=lf
+assets/city/*.json text eol=lf
 assets/converted/sounds/*.wav binary
 assets/audio/*.wav binary
 assets/screens/** binary
 *.glb binary
 docs/migration/*.jpg binary
 tools/converters/requirements.txt text eol=lf
+tools/converters/*.svg text eol=lf
 docs/images/** binary
 *.md text eol=lf
 *.csv text eol=lf

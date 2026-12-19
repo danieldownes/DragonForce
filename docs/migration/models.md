@@ -4,6 +4,30 @@
 
 The [model manifest](../../assets/converted/models/manifest.json) maps the 36 DirectX files and one 3DS export to 34 standalone GLBs. Three pairs were byte-identical. The manifest records one output per pair, both source paths, a source hash, the embedded textures, local bounds and triangle count. All ten meshes [loaded by the game](../../legacy/game/Meshes%20and%20Matrices.cpp#L310-L408) have their original textures.
 
+## Playable Voyager
+
+![Voyager with the engine glows on, front three-quarter view and rear view](voyager.jpg)
+
+The Three.js game loads [Voyager](../../assets/player/voyager.glb). Its closed wing profiles, canopy, intake lips and twin nozzles follow the original SC20 dimensions. The nozzles line up with the exhaust sprites at the existing 0.04 scale. The ship has 9,076 triangles and an embedded 2048 × 2048 paint texture. The archived SC20 conversion below remains available for comparison.
+
+Edit the [cross sections and materials](../../tools/converters/build_voyager.py) or [paint and lettering](../../tools/converters/voyager.svg). With the converter dependencies installed, run `python tools/converters/build_voyager.py` to rebuild only the playable model. The regular model converter leaves it untouched.
+
+## Island City
+
+![Island City showing the terraced towers, raised bridges and exposed cliff face](island.jpg)
+
+The game loads [island.glb](../../assets/city/island.glb) at the original translation. The towers retain their footprints and passage openings. New foundations meet the sloping ground, and the southern turret uses the three bay windows from its matching neighbour. Bridge trusses follow the original deck curves. The [materials](../../tools/converters/city_materials.py) add lit windows, metal panels, paved footings and a transition from grass to exposed rock.
+
+Run `python tools/converters/build_city.py` with the converter dependencies installed. The [builder](../../tools/converters/build_city.py) joins the top and underside at their common rim, repairs a fold in the plateau and subdivides the surface. It writes the playable GLB and the [terrain](../../assets/city/terrain.json) and [structure](../../assets/city/structures.json) collision meshes together. Keep all three files in sync.
+
+## Launch station
+
+![Voyager leaving the launch bay beneath the ribbed vault](launch.jpg)
+
+The [station](../../assets/station/launch.glb) keeps the original pivot and exterior dimensions. The central bay has a single-sided ceiling facing the deck. The curved hull uses angle-weighted normals across texture seams, with sharp edges at the frames. Removing duplicate deck faces and sharing vertices brings the model to 14,768 vertices and 13,444 triangles including the ceiling.
+
+Run [`python tools/converters/build_station.py`](../../tools/converters/build_station.py) to rebuild the station from the archived DirectX model. The [departure scene](../../src/departure.ts) adds the guide lights and deck markings at runtime.
+
 ## Placing the game models
 
 The models and [level data](level-data.md) use right-handed coordinates, with Y up. Each source point becomes `[x, y, -z]`. The exporter bakes the file’s mesh frames into the vertices, preserving the original pivot and scale. The changes below belong to the scene that loads them. Do not mirror the models again.
@@ -24,6 +48,14 @@ The models and [level data](level-data.md) use right-handed coordinates, with Y 
 The original [mesh loader](../../legacy/game/Mesh.cpp) uses the game root for the missile and engine textures. The files in the matching subfolders have different pixels. The GLBs embed the root versions, while the city and dragon use their own subfolders. JPEG and PNG images keep their original bytes. BMPs become lossless RGB PNGs.
 
 The materials approximate Direct3D 9 lighting with double-sided, nonmetallic surfaces. Sky and effect materials use `KHR_materials_unlit`. Standard glTF cannot express the original additive pass, so the materials mark it with `extras.legacyBlending = "additive"`. The renderer must enable additive blending for these effects.
+
+## Draconians in flight
+
+![The updated Draconian in the original pose, in flight and from above](draconian.jpg)
+
+All four dragons share [draconian.glb](../../assets/dragons/draconian.glb) with independent skeletons and staggered wingbeats. The flight mesh has 35,408 triangles. It retains the original 50 joints and animation tracks, with new skin weights around the feet, jaw and wings. Each membrane follows the joints of the adjacent wing fingers.
+
+The model retains the original body, head and leg paintings. Normal maps follow the painted scales, with finer relief on the hide and horns. The red membranes and amber eyes have their own textures. Run `python tools/converters/build_dragon.py` with the converter dependencies installed to rebuild the model from the archived DirectX mesh and PNGs. The [builder](../../tools/converters/build_dragon.py) refers to control points in the original import order.
 
 ## Dragon animation
 
